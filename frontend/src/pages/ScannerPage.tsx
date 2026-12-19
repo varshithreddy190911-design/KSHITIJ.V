@@ -202,7 +202,7 @@ export function ScannerPage() {
         setApiError(error.message);
       } else {
         setApiError(
-          "Could not reach the PhishGuard backend. Make sure FastAPI is running on port 8000 and try again.",
+          "Could not reach the KSHITIJ.V backend. Make sure FastAPI is running on port 8000 and try again.",
         );
       }
     } finally {
@@ -398,7 +398,7 @@ export function ScannerPage() {
                     className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-slate-500 accent-teal-500"
                   />
                   <span>
-                    <strong className="text-white">I consent</strong> to PhishGuard analyzing this
+                    <strong className="text-white">I consent</strong> to KSHITIJ.V analyzing this
                     message. Avoid pasting passwords, OTPs, or card numbers.
                   </span>
                 </label>

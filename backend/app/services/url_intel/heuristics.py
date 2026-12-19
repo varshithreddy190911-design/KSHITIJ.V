@@ -213,7 +213,7 @@ def analyze_url_heuristics(
             info.hostname,
             (
                 "This URL points to a local, private, link-local, or reserved internal address. "
-                "PhishGuard never fetches user-submitted URLs and blocks internal targets from "
+                "KSHITIJ.V never fetches user-submitted URLs and blocks internal targets from "
                 "external threat-intelligence lookups."
             ),
         )
@@ -317,7 +317,7 @@ def analyze_url_heuristics(
             info.hostname,
             (
                 "URL shorteners mask the final destination domain and redirect visitors. "
-                "PhishGuard does NOT follow shortened links automatically to protect against "
+                "KSHITIJ.V does NOT follow shortened links automatically to protect against "
                 "SSRF, tracking, and redirect chains."
             ),
         )
@@ -361,7 +361,7 @@ def analyze_url_heuristics(
                 f"{', '.join(matched_brands[:3])} on '{registrable}'",
                 (
                     f"Keywords like '{matched_brands[0]}' appear on '{registrable}', which is not "
-                    "on PhishGuard's small built-in list of official domains. Verify manually."
+                    "on KSHITIJ.V's small built-in list of official domains. Verify manually."
                 ),
             )
 

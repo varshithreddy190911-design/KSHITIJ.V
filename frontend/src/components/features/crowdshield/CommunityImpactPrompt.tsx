@@ -23,7 +23,7 @@ const QUESTIONS: QuestionDef[] = [
   { key: "warning_helpful", label: "Was this warning helpful?" },
   {
     key: "helped_recognize_scam",
-    label: "Did PhishGuard help you recognize a potential scam?",
+    label: "Did KSHITIJ.V help you recognize a potential scam?",
   },
   {
     key: "avoided_suspicious_action",

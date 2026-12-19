@@ -166,7 +166,7 @@ export function ScreenshotScannerPage() {
     }
     if (!consent) {
       setValidationError(
-        "Please confirm consent to upload and process this screenshot locally on the PhishGuard backend.",
+        "Please confirm consent to upload and process this screenshot locally on the KSHITIJ.V backend.",
       );
       return;
     }
@@ -194,7 +194,7 @@ export function ScreenshotScannerPage() {
         setApiError(error.message);
       } else {
         setApiError(
-          "Could not reach the PhishGuard backend. Make sure FastAPI is running on port 8000 and try again.",
+          "Could not reach the KSHITIJ.V backend. Make sure FastAPI is running on port 8000 and try again.",
         );
       }
     } finally {
@@ -221,7 +221,7 @@ export function ScreenshotScannerPage() {
             <span className="hidden text-slate-500 sm:inline">—</span>
             <span className="text-slate-400">
               Processed in memory on the{" "}
-              <strong className="text-slate-200">PhishGuard backend server</strong> (not on your
+              <strong className="text-slate-200">KSHITIJ.V backend server</strong> (not on your
               device). Original image is never saved or sent externally.
             </span>
           </div>
@@ -400,7 +400,7 @@ export function ScreenshotScannerPage() {
                   />
                   <span>
                     <strong className="text-white">I consent</strong> to uploading this screenshot
-                    to the PhishGuard backend for local in-memory OCR and offline analysis
+                    to the KSHITIJ.V backend for local in-memory OCR and offline analysis
                     (required). Avoid unredacted OTPs, passwords, or ID cards.
                   </span>
                 </label>

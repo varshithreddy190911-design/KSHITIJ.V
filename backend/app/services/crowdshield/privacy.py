@@ -282,7 +282,7 @@ def scrub_text_for_similarity(
 
     Known limitation: regex + allowlist scrubbing cannot mathematically guarantee
     detection of every arbitrary lowercase personal name in free-form prose.
-    Therefore PhishGuard NEVER persists raw or scrubbed text — only keyed HMAC digests.
+    Therefore KSHITIJ.V NEVER persists raw or scrubbed text — only keyed HMAC digests.
     """
     normalized = unicodedata.normalize("NFKC", text)
     normalized = _ZERO_WIDTH_RE.sub("", normalized)

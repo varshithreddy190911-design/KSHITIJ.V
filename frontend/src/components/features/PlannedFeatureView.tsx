@@ -45,7 +45,7 @@ export function PlannedFeatureView({
                 {description}
               </p>
               <p className="text-xs text-slate-400">
-                PhishGuard never fakes analysis results. This screen is intentionally disabled as an
+                KSHITIJ.V never fakes analysis results. This screen is intentionally disabled as an
                 interactive tool until Phase {phase} backend logic and security checks are built.
               </p>
             </div>

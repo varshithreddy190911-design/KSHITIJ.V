@@ -24,7 +24,7 @@ export function BrandLogo({ showTagline = false, compact = false }: BrandLogoPro
       {!compact && (
         <div className="flex flex-col leading-tight">
           <span className="text-sm font-bold tracking-tight text-white">
-            Phish<span className="text-teal-400">Guard</span>
+            KSHITIJ<span className="text-teal-400">.V</span>
           </span>
           {showTagline && (
             <span className="font-mono text-[10px] font-medium tracking-wider text-slate-500 uppercase">

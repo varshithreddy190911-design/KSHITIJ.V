@@ -1,4 +1,4 @@
-# PhishGuard Supabase Database Setup
+# KSHITIJ.V Supabase Database Setup
 
 ## Applying the Migration
 

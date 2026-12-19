@@ -8,7 +8,7 @@ def get_analysis_provider(settings: Settings) -> AnalysisProvider:
     """
     Instantiate the configured analysis provider.
 
-    Defaults to MockRuleAnalysisProvider so PhishGuard works completely offline
+    Defaults to MockRuleAnalysisProvider so KSHITIJ.V works completely offline
     without requiring any API key.
     """
     if settings.analysis_provider == "gemini":

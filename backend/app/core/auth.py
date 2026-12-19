@@ -145,7 +145,7 @@ def verify_request_user(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail={
                     "error": "authentication_required",
-                    "message": "Sign in with a valid PhishGuard session to perform this action.",
+                    "message": "Sign in with a valid KSHITIJ.V session to perform this action.",
                 },
                 headers={"WWW-Authenticate": "Bearer"},
             )

@@ -415,7 +415,7 @@ export function CrowdShieldPage() {
                     />
                     <ImpactStatCard
                       label="Recognized Scam"
-                      question="Did PhishGuard help you recognize a potential scam?"
+                      question="Did KSHITIJ.V help you recognize a potential scam?"
                       metric={loadState.stats.impact.helped_recognize_scam}
                     />
                     <ImpactStatCard

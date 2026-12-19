@@ -68,7 +68,7 @@ const SAMPLE_URL_RESPONSE: UrlCheckResponse = {
     },
   ],
   recommended_actions: ["Do NOT click, open, or forward this link."],
-  limitations: ["PhishGuard NEVER opens or fetches user-submitted URLs."],
+  limitations: ["KSHITIJ.V NEVER opens or fetches user-submitted URLs."],
   disclaimer: "No threats detected does NOT guarantee a URL is safe.",
 };
 

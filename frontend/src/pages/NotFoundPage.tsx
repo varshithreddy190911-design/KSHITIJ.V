@@ -11,7 +11,7 @@ export function NotFoundPage() {
         </div>
         <h1 className="mt-4 text-xl font-bold text-white">Page not found</h1>
         <p className="mt-2 text-sm text-slate-400">
-          That route does not exist in PhishGuard. Return to the landing page or dashboard.
+          That route does not exist in KSHITIJ.V. Return to the landing page or dashboard.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2.5">
           <Link

@@ -52,7 +52,7 @@ class ScreenshotScanResponse(BaseModel):
     )
     retention_notice: str = Field(
         default=(
-            "Your screenshot was uploaded to the PhishGuard backend server and processed "
+            "Your screenshot was uploaded to the KSHITIJ.V backend server and processed "
             "locally in memory on that server (not on your device). The original image is "
             "not stored, logged, or sent to third-party OCR or AI services."
         )

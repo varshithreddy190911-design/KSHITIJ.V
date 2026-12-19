@@ -1,1 +1,1 @@
-"""PhishGuard backend application package."""
+"""KSHITIJ.V backend application package."""

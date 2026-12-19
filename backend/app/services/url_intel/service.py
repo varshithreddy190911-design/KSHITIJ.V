@@ -121,7 +121,7 @@ def analyze_url(
 
     # Transparent limitations (always distinguish heuristics from external APIs).
     limitations = [
-        "PhishGuard NEVER opens, fetches, follows redirects on, or resolves DNS for user-submitted URLs.",
+        "KSHITIJ.V NEVER opens, fetches, follows redirects on, or resolves DNS for user-submitted URLs.",
         "Heuristic structural scores (0–100) are indicator-based estimates, NOT calibrated probabilities.",
         "HTTPS encryption only protects data in transit — phishing websites frequently use valid HTTPS certificates.",
     ]

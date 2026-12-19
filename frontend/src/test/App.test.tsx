@@ -17,7 +17,7 @@ function renderAt(path: string) {
   );
 }
 
-describe("PhishGuard Core UI", () => {
+describe("KSHITIJ.V Core UI", () => {
   it("renders the landing page tagline and Phase 2 Mock Mode status", () => {
     renderAt("/");
     expect(screen.getAllByText(/Don't Trust\./i).length).toBeGreaterThan(0);
@@ -42,7 +42,7 @@ describe("PhishGuard Core UI", () => {
       ok: true,
       json: async () => ({
         status: "ok",
-        service: "PhishGuard API",
+        service: "KSHITIJ.V API",
         tagline: "Don't Trust. Verify.",
         version: "0.2.0",
         phase: "Phase 2 — Core Scam Scanner (Mock Mode)",

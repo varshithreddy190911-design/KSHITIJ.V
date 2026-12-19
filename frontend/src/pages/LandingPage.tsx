@@ -371,7 +371,7 @@ export function LandingPage() {
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-8 sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <BrandLogo showTagline />
           <p className="font-mono text-[11px] text-slate-500">
-            PhishGuard v0.6.0 · Phase 6 (Mock Mode, Local OCR &amp; CrowdShield). Never guarantees
+            KSHITIJ.V v0.6.0 · Phase 6 (Mock Mode, Local OCR &amp; CrowdShield). Never guarantees
             a message is safe — verify through official channels.
           </p>
         </div>

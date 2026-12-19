@@ -14,7 +14,7 @@ def test_root_returns_service_metadata():
     response = client.get("/")
     assert response.status_code == 200
     body = response.json()
-    assert body["service"] == "PhishGuard API"
+    assert body["service"] == "KSHITIJ.V API"
     assert body["tagline"] == "Don't Trust. Verify."
     assert body["health"] == "/api/v1/health"
 

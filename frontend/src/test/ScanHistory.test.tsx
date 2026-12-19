@@ -221,7 +221,7 @@ describe("ScanHistory pages & Scanner opt-in integration", () => {
 
     renderAt("/history");
     expect(
-      await screen.findByRole("heading", { name: /Sign in to PhishGuard/i }),
+      await screen.findByRole("heading", { name: /Sign in to KSHITIJ\.V/i }),
     ).toBeInTheDocument();
   });
 

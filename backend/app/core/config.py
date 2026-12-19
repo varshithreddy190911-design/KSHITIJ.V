@@ -14,7 +14,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    app_name: str = "PhishGuard API"
+    app_name: str = "KSHITIJ.V API"
     app_version: str = "0.5.0"
     app_phase: str = "Phase 5 — Screenshot Scanner & Local OCR"
     environment: Literal["development", "staging", "production"] = "development"

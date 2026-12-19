@@ -87,7 +87,7 @@ export function ScreenshotResultsPanel({ result }: ScreenshotResultsPanelProps) 
         ) : (
           <p className="mt-4 text-sm text-slate-300">
             OCR could not extract readable text from this screenshot. Scam analysis was{" "}
-            <strong className="text-white">not</strong> run so PhishGuard never invents a result.
+            <strong className="text-white">not</strong> run so KSHITIJ.V never invents a result.
             Try uploading a sharper, higher-contrast cropped screenshot.
           </p>
         )}

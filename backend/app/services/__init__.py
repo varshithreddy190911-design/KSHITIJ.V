@@ -1,1 +1,1 @@
-"""Business logic services for PhishGuard."""
+"""Business logic services for KSHITIJ.V."""

@@ -36,7 +36,7 @@ class HealthResponse(BaseModel):
 
 
 class FeatureStatus(BaseModel):
-    """Describes the honest implementation status of a PhishGuard capability."""
+    """Describes the honest implementation status of a KSHITIJ.V capability."""
 
     id: str
     name: str
@@ -46,7 +46,7 @@ class FeatureStatus(BaseModel):
 
 
 class ApiInfoResponse(BaseModel):
-    """Public metadata about the PhishGuard API roadmap."""
+    """Public metadata about the KSHITIJ.V API roadmap."""
 
     service: str
     tagline: str

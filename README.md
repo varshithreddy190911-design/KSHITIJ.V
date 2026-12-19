@@ -1,8 +1,8 @@
-# PhishGuard
+# KSHITIJ.V
 
 > **"Don't Trust. Verify."**
 
-PhishGuard is an AI-powered digital scam detection and protection platform built to help people identify suspicious SMS, WhatsApp messages, emails, job offers, payment requests, and URLs before losing money, personal information, or account access.
+KSHITIJ.V is an AI-powered digital scam detection and protection platform built to help people identify suspicious SMS, WhatsApp messages, emails, job offers, payment requests, and URLs before losing money, personal information, or account access.
 
 ## Current Status: Phase 1 — Foundation
 
@@ -115,7 +115,7 @@ npm run build
 ## Security Notes
 - Never commit `.env` files or API keys to Git.
 - Only public non-secret configuration belongs in frontend `VITE_*` variables.
-- PhishGuard never guarantees that any message is safe — always verify suspicious requests through official channels.
+- KSHITIJ.V never guarantees that any message is safe — always verify suspicious requests through official channels.
 
 ## Official India Cybercrime Resources
 - National Cyber Crime Reporting Portal: https://cybercrime.gov.in/

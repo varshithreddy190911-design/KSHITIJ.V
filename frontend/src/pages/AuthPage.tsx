@@ -132,7 +132,7 @@ export function AuthPage({ mode }: AuthPageProps) {
     <div className="pg-grid-bg flex min-h-screen flex-col items-center justify-center bg-navy-950 px-4 py-10 text-slate-100">
       <div className="w-full max-w-md space-y-5">
         <div className="flex flex-col items-center text-center">
-          <Link to="/" aria-label="PhishGuard Home">
+          <Link to="/" aria-label="KSHITIJ.V Home">
             <BrandLogo showTagline />
           </Link>
           <Badge variant="info" className="mt-4">
@@ -213,11 +213,11 @@ export function AuthPage({ mode }: AuthPageProps) {
             <>
               <div className="mb-5">
                 <h1 className="text-xl font-bold text-white">
-                  {isSignUp ? "Create your account" : "Sign in to PhishGuard"}
+                  {isSignUp ? "Create your account" : "Sign in to KSHITIJ.V"}
                 </h1>
                 <p className="mt-1 text-xs text-slate-400 sm:text-sm">
                   {isSignUp
-                    ? "Sign up to access your protected PhishGuard dashboard. Email verification is required."
+                    ? "Sign up to access your protected KSHITIJ.V dashboard. Email verification is required."
                     : "Enter your verified email and password to open your dashboard."}
                 </p>
               </div>

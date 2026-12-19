@@ -27,7 +27,7 @@ class UrlCheckRequest(BaseModel):
     )
     consent: bool = Field(
         ...,
-        description="Must be true confirming consent for PhishGuard heuristic inspection.",
+        description="Must be true confirming consent for KSHITIJ.V heuristic inspection.",
     )
     external_lookup_consent: bool = Field(
         default=False,

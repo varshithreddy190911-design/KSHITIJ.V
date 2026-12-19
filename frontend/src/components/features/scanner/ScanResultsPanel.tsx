@@ -120,7 +120,7 @@ export function ScanResultsPanel({ message, result }: ScanResultsPanelProps) {
               <p className="font-semibold">Prompt-Injection Attempt Detected &amp; Ignored</p>
               <p className="mt-1 text-amber-200/90">
                 This message contains instruction-like text trying to influence the scanner.
-                PhishGuard treats all submitted content as untrusted data and never obeys embedded
+                KSHITIJ.V treats all submitted content as untrusted data and never obeys embedded
                 commands.
               </p>
             </div>

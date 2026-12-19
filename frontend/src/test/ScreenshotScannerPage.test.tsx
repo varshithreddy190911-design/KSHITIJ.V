@@ -93,7 +93,7 @@ const SAMPLE_SUCCESS_RESPONSE: ScreenshotScanResponse = {
     disclaimer: "Heuristic score is not a probability.",
   },
   retention_notice:
-    "Screenshot was processed in memory on the PhishGuard backend and discarded immediately.",
+    "Screenshot was processed in memory on the KSHITIJ.V backend and discarded immediately.",
 };
 
 const SAMPLE_EMPTY_OCR_RESPONSE: ScreenshotScanResponse = {
@@ -117,7 +117,7 @@ const SAMPLE_EMPTY_OCR_RESPONSE: ScreenshotScanResponse = {
   },
   analysis: null,
   retention_notice:
-    "Screenshot was processed in memory on the PhishGuard backend and discarded immediately.",
+    "Screenshot was processed in memory on the KSHITIJ.V backend and discarded immediately.",
 };
 
 beforeEach(() => {
@@ -143,7 +143,7 @@ describe("ScreenshotScannerPage (Phase 5)", () => {
     expect(
       screen.getByRole("heading", { name: /Screenshot Scanner & OCR/i }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/PhishGuard backend server/i)).toBeInTheDocument();
+    expect(screen.getByText(/KSHITIJ\.V backend server/i)).toBeInTheDocument();
     expect(screen.getByText(/not on your device/i)).toBeInTheDocument();
 
     const checkboxes = screen.getAllByRole("checkbox");

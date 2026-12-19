@@ -205,7 +205,7 @@ class MockRuleAnalysisProvider(AnalysisProvider):
                             text=exact_text,
                             reason=(
                                 "Contains instruction-like text attempting to influence automated "
-                                "analysis. PhishGuard ignores embedded instructions and treats all "
+                                "analysis. KSHITIJ.V ignores embedded instructions and treats all "
                                 "message content as untrusted data."
                             ),
                             category="prompt_injection",

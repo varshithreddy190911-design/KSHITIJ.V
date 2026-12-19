@@ -15,7 +15,7 @@ export function AuthCallbackPage() {
     <div className="pg-grid-bg flex min-h-screen flex-col items-center justify-center bg-navy-950 px-4 py-10 text-slate-100">
       <div className="w-full max-w-md space-y-5 text-center">
         <div className="flex justify-center">
-          <Link to="/" aria-label="PhishGuard Home">
+          <Link to="/" aria-label="KSHITIJ.V Home">
             <BrandLogo showTagline />
           </Link>
         </div>

@@ -33,13 +33,13 @@ function renderAt(path: string) {
   );
 }
 
-describe("PhishGuard Authentication & Protected Routes", () => {
+describe("KSHITIJ.V Authentication & Protected Routes", () => {
   it("redirects unauthenticated visitors on /dashboard to /login", async () => {
     mockAuthState({ user: null, loading: false });
     renderAt("/dashboard");
 
     expect(
-      await screen.findByRole("heading", { name: /Sign in to PhishGuard/i }),
+      await screen.findByRole("heading", { name: /Sign in to KSHITIJ\.V/i }),
     ).toBeInTheDocument();
   });
 
@@ -54,7 +54,7 @@ describe("PhishGuard Authentication & Protected Routes", () => {
     mockAuthState({ user: null, loading: false });
     renderAt("/academy");
     expect(
-      await screen.findByRole("heading", { name: /Sign in to PhishGuard/i }),
+      await screen.findByRole("heading", { name: /Sign in to KSHITIJ\.V/i }),
     ).toBeInTheDocument();
   });
 

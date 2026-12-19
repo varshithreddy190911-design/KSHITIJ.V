@@ -11,7 +11,7 @@ const PRIVACY_PRINCIPLES = [
   "Phase 2 scanning begins stateless — submitted messages are not permanently stored without user opt-in.",
   "Users will be asked for explicit consent before transmitting sensitive content to third-party AI services.",
   "Scanned messages are always treated as untrusted data to protect against prompt injection attacks.",
-  "No PhishGuard analysis can guarantee that a message is safe — always verify independently via official channels.",
+  "No KSHITIJ.V analysis can guarantee that a message is safe — always verify independently via official channels.",
 ];
 
 export function SettingsPrivacyPage() {

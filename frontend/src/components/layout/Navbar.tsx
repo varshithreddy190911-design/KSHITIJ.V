@@ -24,7 +24,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-800/90 bg-navy-950/95 backdrop-blur-sm">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link to="/" className="shrink-0" aria-label="PhishGuard Home">
+        <Link to="/" className="shrink-0" aria-label="KSHITIJ.V Home">
           <BrandLogo showTagline />
         </Link>
 
