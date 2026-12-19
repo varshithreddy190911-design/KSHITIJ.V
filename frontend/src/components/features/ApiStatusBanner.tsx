@@ -132,7 +132,23 @@ export function ApiStatusBanner() {
                   : "idle"
             }
           />
-          <SubsystemTile label="OCR Engine" value="Phase 5" />
+          <SubsystemTile
+            label="OCR Engine"
+            value={
+              state.data.checks.screenshot_ocr === "ready"
+                ? "Ready"
+                : state.data.checks.screenshot_ocr === "not_configured"
+                  ? "No Binary"
+                  : "Phase 5"
+            }
+            tone={
+              state.data.checks.screenshot_ocr === "ready"
+                ? "ok"
+                : state.data.checks.screenshot_ocr === "not_configured"
+                  ? "warn"
+                  : "idle"
+            }
+          />
         </div>
       )}
     </Card>

@@ -62,8 +62,8 @@ export const APP_NAV_ITEMS: NavItem[] = [
     to: "/screenshot",
     icon: Image,
     phase: 5,
-    status: "planned",
-    shortDescription: "Upload message screenshots for secure OCR extraction and analysis.",
+    status: "active",
+    shortDescription: "Upload screenshots for local backend OCR and scam analysis (images are never stored).",
   },
   {
     label: "CrowdShield",

@@ -1,6 +1,5 @@
 import {
   BookOpen,
-  Image,
   ShieldAlert,
 } from "lucide-react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
@@ -15,6 +14,7 @@ import { NotFoundPage } from "./pages/NotFoundPage";
 import { ScanHistoryDetailPage } from "./pages/ScanHistoryDetailPage";
 import { ScanHistoryPage } from "./pages/ScanHistoryPage";
 import { ScannerPage } from "./pages/ScannerPage";
+import { ScreenshotScannerPage } from "./pages/ScreenshotScannerPage";
 import { SettingsPrivacyPage } from "./pages/SettingsPrivacyPage";
 import { UrlCheckerPage } from "./pages/UrlCheckerPage";
 
@@ -22,10 +22,11 @@ export function AppRoutes() {
   return (
     <AuthProvider>
       <Routes>
-        {/* Public routes — scanner, URL checker & safety helplines remain open to everyone */}
+        {/* Public routes — scanner, URL checker, screenshot OCR & safety helplines remain open to everyone */}
         <Route path="/" element={<LandingPage />} />
         <Route path="/scanner" element={<ScannerPage />} />
         <Route path="/url-checker" element={<UrlCheckerPage />} />
+        <Route path="/screenshot" element={<ScreenshotScannerPage />} />
         <Route path="/settings" element={<SettingsPrivacyPage />} />
         <Route path="/login" element={<AuthPage mode="login" />} />
         <Route path="/signup" element={<AuthPage mode="signup" />} />
@@ -53,30 +54,6 @@ export function AppRoutes() {
           element={
             <ProtectedRoute>
               <ScanHistoryDetailPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/screenshot"
-          element={
-            <ProtectedRoute>
-              <PlannedFeatureView
-                title="Screenshot Scanner (OCR)"
-                subtitle="Extract text from suspicious screenshots for scam analysis."
-                phase={5}
-                icon={Image}
-                description="Upload screenshots of WhatsApp chats, SMS alerts, QR payment scams, or fake job letters. OCR extracts the text and feeds it into the PhishGuard analysis pipeline."
-                plannedCapabilities={[
-                  "Secure drag-and-drop image upload for mobile and desktop users",
-                  "Tesseract or equivalent OCR text extraction with editable preview",
-                  "Suspicious phrase highlighting and Scam DNA analysis on extracted text",
-                ]}
-                securityNotes={[
-                  "Strict file type, magic-byte, and file size validation",
-                  "Temporary in-memory or ephemeral processing — no permanent image retention",
-                  "Safe error handling for corrupted or unsupported files",
-                ]}
-              />
             </ProtectedRoute>
           }
         />

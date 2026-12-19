@@ -13,33 +13,45 @@ class TacticTemplate:
 
 
 TACTIC_TEMPLATES: dict[str, TacticTemplate] = {
-    "Urgency": TacticTemplate(
-        name="Urgency",
+    "Greed & Rewards": TacticTemplate(
+        name="Greed & Rewards",
+        explanation="Promises unusually easy money, prizes, instant selection, or rewards to entice quick action.",
+    ),
+    "Advance Payment Trap": TacticTemplate(
+        name="Advance Payment Trap",
+        explanation="Demands upfront fees, deposits, or unexpected payments before unlocking a job, prize, refund, or account.",
+    ),
+    "Urgency & Pressure": TacticTemplate(
+        name="Urgency & Pressure",
         explanation="Creates artificial time pressure so you react quickly before verifying.",
     ),
-    "Fear": TacticTemplate(
-        name="Fear",
-        explanation="Uses threats, penalties, or fear of loss to override careful judgment.",
+    "Scarcity & FOMO": TacticTemplate(
+        name="Scarcity & FOMO",
+        explanation="Claims limited vacancies, slots, or offers to trigger fear of missing out and rush decisions.",
+    ),
+    "Fear & Threat": TacticTemplate(
+        name="Fear & Threat",
+        explanation="Uses threats of blocking, penalties, arrest, or loss to override careful judgment.",
     ),
     "Authority Impersonation": TacticTemplate(
         name="Authority Impersonation",
-        explanation="Pretends to be a bank, employer, or government agency to gain instant trust.",
+        explanation="Pretends to be a bank, government agency, police officer, or official body to gain instant trust.",
     ),
-    "Greed": TacticTemplate(
-        name="Greed",
-        explanation="Promises unusually easy money, prizes, or rewards to entice quick action.",
+    "Secrecy & Isolation": TacticTemplate(
+        name="Secrecy & Isolation",
+        explanation="Pressures you to hide the conversation from family/officials or move to private messaging apps.",
     ),
-    "Social Pressure": TacticTemplate(
-        name="Social Pressure",
-        explanation="Pushes you to comply with unusual requests or move to private messaging channels.",
-    ),
-    "Secrecy": TacticTemplate(
-        name="Secrecy",
-        explanation="Conceals true destinations or asks for private credentials or silence from others.",
+    "Credential Theft": TacticTemplate(
+        name="Credential Theft",
+        explanation="Directly asks for OTPs, PINs, CVVs, passwords, or secret verification codes.",
     ),
     "Emotional Manipulation": TacticTemplate(
         name="Emotional Manipulation",
-        explanation="Appeals to panic, guilt, isolation, or excitement to cloud critical thinking.",
+        explanation="Exploits guilt, loyalty, panic, trust, or personal emergencies to cloud critical thinking.",
+    ),
+    "Social Proof": TacticTemplate(
+        name="Social Proof",
+        explanation="Claims crowds of others already joined, won, or got paid to make an offer look trustworthy.",
     ),
 }
 
@@ -72,14 +84,32 @@ DETECTION_RULES: tuple[DetectionRule, ...] = (
         weight=16,
         severity="MEDIUM",
         reason="Pressures the recipient to act immediately with a short or artificial deadline.",
-        tactics=("Urgency",),
+        tactics=("Urgency & Pressure",),
         patterns=(
-            _c(r"\b(?:urgent|urgently|act now|immediately|right away|final warning|last chance)\b"),
-            _c(r"\b(?:within\s+\d+\s*(?:min(?:ute)?s?|hrs?|hours?|days?)|expires?\s+(?:today|tonight|soon|immediately))\b"),
-            _c(r"\b(?:immediate\s+action\s+required|respond\s+asap|do\s+not\s+delay)\b"),
+            _c(r"\b(?:immediate\s+activation|activate\s+immediately|immediate\s+action\s+required)\b"),
+            _c(r"\b(?:urgent|urgently|act\s+now|immediately|right\s+away|right\s+now|final\s+warning|last\s+chance|hurry(?:\s+up)?|without\s+delay|at\s+once)\b"),
+            _c(r"\bimmediate(?!\s+(?:feedback|family|supervisor|manager|boss|area|vicinity|neighborhood|neighbourhood|neighbor|neighbour|future|past|context|colleague|relative|relatives|concern|effect|availability|needs|team|surroundings|environment|plans?|steps?|goals?))\b"),
+            _c(r"\b(?:within\s+\d+\s*(?:min(?:ute)?s?|hrs?|hours?|days?)|expires?\s+(?:today|tonight|soon|immediately|in\s+\d+\s*(?:min(?:ute)?s?|hrs?|hours?))|last\s+date\s+(?:is\s+)?today|today\s+only)\b"),
+            _c(r"\b(?:respond\s+asap|do\s+not\s+delay|as\s+soon\s+as\s+possible)\b"),
         ),
         missing_verification="Whether any real deadline exists in your official account portal or app.",
         recommended_action="Pause before acting. Legitimate organizations rarely force instant decisions via text.",
+    ),
+    DetectionRule(
+        rule_id="scarcity_fomo",
+        category="scarcity",
+        label="Artificial scarcity or fear-of-missing-out cue",
+        weight=12,
+        severity="LOW",
+        reason="Suggests spots, vacancies, or offers are scarce to discourage you from pausing to verify.",
+        tactics=("Scarcity & FOMO",),
+        patterns=(
+            _c(r"\b(?:limited|few)\s+(?:vacanc(?:y|ies)|seats?|slots?|spots?|openings?|positions?|time\s+offer|period\s+offer)(?:\s+(?:available|left|remaining|only))?\b"),
+            _c(r"\bonly\s+\d+\s+(?:vacanc(?:y|ies)|seats?|slots?|spots?|openings?|positions?)\s*(?:available|left|remaining)?\b"),
+            _c(r"\b(?:first\s+come[, ]+first\s+served|closing\s+soon|offer\s+ends?\s+(?:today|tonight|soon)|don'?t\s+miss\s+out|spots?\s+are\s+filling\s+fast|before\s+slots?\s+fill)\b"),
+        ),
+        missing_verification="Independent confirmation of genuine openings or deadlines on the official website.",
+        recommended_action="Take your time — real employers and services do not force rushed decisions using scarcity pressure.",
     ),
     DetectionRule(
         rule_id="account_suspension_threat",
@@ -88,7 +118,7 @@ DETECTION_RULES: tuple[DetectionRule, ...] = (
         weight=22,
         severity="HIGH",
         reason="Threatens account closure, blocking, or legal penalties to trigger panic.",
-        tactics=("Fear",),
+        tactics=("Fear & Threat",),
         patterns=(
             _c(r"\baccount\s+(?:has\s+been\s+|will\s+be\s+|is\s+)?(?:blocked|suspended|deactivated|frozen|locked|closed|terminated|restricted)(?:\s+immediately)?\b"),
             _c(r"\b(?:service|sim|card|upi|net\s*banking|number)\s+(?:will\s+be\s+)?(?:blocked|suspended|disconnected|deactivated|terminated)(?:\s+immediately)?\b"),
@@ -102,7 +132,7 @@ DETECTION_RULES: tuple[DetectionRule, ...] = (
         category="impersonation",
         label="Bank or KYC verification lure",
         weight=18,
-        severity="HIGH",
+        severity="MEDIUM",
         reason="References banking credentials or KYC updates commonly used to impersonate financial institutions.",
         tactics=("Authority Impersonation",),
         patterns=(
@@ -121,7 +151,7 @@ DETECTION_RULES: tuple[DetectionRule, ...] = (
         weight=35,
         severity="HIGH",
         reason="Directly asks for secret authentication credentials that legitimate banks never request over chat.",
-        tactics=("Secrecy",),
+        tactics=("Credential Theft",),
         patterns=(
             _c(r"\b(?:share|send|provide|enter|tell|confirm|forward|submit|type|give)\s+(?:me\s+|us\s+|your\s+|the\s+){0,2}(?:otp|one[- ]time\s+password|upi\s+pin|m?pin|atm\s+pin|cvv|password|passcode|verification\s+code|secret\s+code)\b"),
             _c(r"\b(?:otp|upi\s+pin|m?pin|cvv|password)\s+(?:is\s+required|to\s+verify|to\s+cancel|to\s+unlock|to\s+receive)\b"),
@@ -134,13 +164,13 @@ DETECTION_RULES: tuple[DetectionRule, ...] = (
         rule_id="fake_job_offer",
         category="job_scam",
         label="Suspicious or unsolicited job offer",
-        weight=30,
+        weight=26,
         severity="MEDIUM",
         reason="Promises unusually easy or high daily earnings, remote tasks, or instant selection typical of job scams.",
-        tactics=("Greed",),
+        tactics=("Greed & Rewards",),
         patterns=(
             _c(r"\b(?:earn|make)\s+(?:₹|rs\.?|inr|\$|usd)?\s*\d[\d,]*\s*(?:per\s+day|daily|a\s+day|every\s+day|weekly|per\s+hour)\b"),
-            _c(r"\b(?:guaranteed\s+job|instant\s+job|no\s+(?:experience|interview)\s+required|work\s+from\s+home\s+(?:job|task|offer)|part[- ]time\s+(?:job|online\s+work))\b"),
+            _c(r"\b(?:guaranteed\s+job|instant\s+job|no\s+(?:experience|interview)\s+required|work\s*[-\s]\s*from\s*[-\s]\s*home\s+(?:job|task|offer|opportunity)|part\s*[-\s]\s*time\s+(?:job|online\s+work))\b"),
             _c(r"\b(?:like|rate|review)\s+(?:youtube|videos|hotels|products|google\s+maps)\s+(?:and\s+earn|for\s+daily)\b"),
             _c(r"\b(?:congratulations[,!]?\s+you\s+(?:are|have\s+been)\s+(?:selected|shortlisted|hired)|direct\s+joining\s+offer)\b"),
         ),
@@ -152,9 +182,9 @@ DETECTION_RULES: tuple[DetectionRule, ...] = (
         category="social_engineering",
         label="Redirect to Telegram or WhatsApp for sensitive requests",
         weight=16,
-        severity="MEDIUM",
+        severity="LOW",
         reason="Attempts to move the conversation to private messaging apps where impersonation is harder to audit.",
-        tactics=("Social Pressure",),
+        tactics=("Secrecy & Isolation",),
         patterns=(
             _c(r"\b(?:contact|message|dm|chat|join|reach)\s+(?:me|us|hr|recruiter|manager|support|officer)?\s*(?:on|via|at)\s+(?:telegram|whatsapp)\b"),
             _c(r"\b(?:telegram\s+(?:channel|group|id|handle)|whatsapp\s+(?:only|number\s+below))\b"),
@@ -166,13 +196,14 @@ DETECTION_RULES: tuple[DetectionRule, ...] = (
         rule_id="upfront_fee_request",
         category="advance_fee",
         label="Upfront registration, deposit, or processing fee",
-        weight=30,
+        weight=28,
         severity="HIGH",
         reason="Asks the recipient to pay money upfront to unlock a job, prize, refund, loan, or parcel.",
-        tactics=("Social Pressure",),
+        tactics=("Advance Payment Trap",),
         patterns=(
-            _c(r"\b(?:registration\s+fee|processing\s+fee|joining\s+fee|training\s+fee|security\s+deposit|refundable\s+deposit|advance\s+payment|clearance\s+fee|customs\s+fee|kit\s+fee)\b"),
-            _c(r"\b(?:pay|transfer|deposit|send)\s+(?:₹|rs\.?|inr|\$|usd)?\s*\d[\d,]*\s*(?:to\s+(?:confirm|unlock|release|claim|activate|receive|complete|start)|first)\b"),
+            _c(r"\b(?:pay|transfer|deposit|send)\s+(?:₹|rs\.?|inr|\$|usd)?\s*\d[\d,]*(?:\s+(?:registration|processing|joining|training|clearance|customs|kit|activation|booking|security|refundable|advance)\s+(?:fees?|deposits?|payments?|charges?)|\s+(?:to\s+(?:confirm|unlock|release|claim|activate|receive|complete|start)|first))\b"),
+            _c(r"\b(?:registration|processing|joining|training|clearance|customs|kit|activation|booking|enrollment|verification)\s+(?:fees?|charges?)\b"),
+            _c(r"\b(?:security|refundable|booking)\s+deposits?\b|\badvance\s+payments?\b"),
         ),
         missing_verification="Independent proof that a legitimate employer, agency, or courier charges this fee upfront.",
         recommended_action="Do not pay recruitment, registration, or processing fees without independently verifying the organization.",
@@ -184,7 +215,7 @@ DETECTION_RULES: tuple[DetectionRule, ...] = (
         weight=22,
         severity="HIGH",
         reason="Requests money transfers, gift cards, crypto, or scanning a QR code to 'receive' funds.",
-        tactics=("Social Pressure",),
+        tactics=("Advance Payment Trap",),
         patterns=(
             _c(r"\b(?:scan\s+(?:the\s+)?qr(?:\s+code)?\s+to\s+receive|approve\s+(?:the\s+)?(?:upi\s+|collect\s+)?request|accept\s+(?:the\s+)?collect\s+request)\b"),
             _c(r"\b(?:send\s+money|pay\s+now|wire\s+transfer|gift\s+cards?|pay\s+via\s+(?:upi|bitcoin|crypto|usdt))\b"),
@@ -200,7 +231,7 @@ DETECTION_RULES: tuple[DetectionRule, ...] = (
         weight=24,
         severity="MEDIUM",
         reason="Promises unsolicited winnings or jackpots to lure users into sharing details or paying fees.",
-        tactics=("Greed", "Emotional Manipulation"),
+        tactics=("Greed & Rewards",),
         patterns=(
             _c(r"\b(?:congratulations[,!]?\s+you(?:'ve|\s+have)?\s+won|you\s+are\s+(?:the\s+|a\s+)?lucky\s+winner|lucky\s+draw|lottery\s+winner|jackpot)\b"),
             _c(r"\b(?:claim\s+(?:your\s+)?(?:prize|reward|cashback|bonus|free\s+gift)|cash\s+prize|won\s+(?:₹|rs\.?|inr|\$|usd)?\s*\d[\d,]*|kbc\s+winner)\b"),
@@ -215,7 +246,8 @@ DETECTION_RULES: tuple[DetectionRule, ...] = (
         weight=22,
         severity="HIGH",
         reason="Contains a shortened URL, raw IP address, or commonly abused domain extension that hides the true destination.",
-        tactics=("Secrecy",),
+        # Kept intentionally separate from Secrecy & Isolation (technical risk signal, not social isolation).
+        tactics=(),
         patterns=(
             _c(r"\b(?:https?://)?(?:bit\.ly|tinyurl\.com|t\.co|rb\.gy|is\.gd|shorturl\.at|cutt\.ly|ow\.ly|tiny\.cc|goo\.gl|v\.gd|t\.ly)/[a-z0-9_\-]+"),
             _c(r"\bhttps?://\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?(?:/\S*)?"),
@@ -231,7 +263,8 @@ DETECTION_RULES: tuple[DetectionRule, ...] = (
         weight=30,
         severity="HIGH",
         reason="Urges installation of sideloaded APKs or remote-control tools frequently used to steal banking credentials.",
-        tactics=("Secrecy",),
+        # Technical malware/compromise indicator — avoids fabricating a psychological tactic without explicit cue.
+        tactics=(),
         patterns=(
             _c(r"\b(?:download|install|open)\s+(?:this\s+|the\s+)?(?:apk|app\s+from\s+link|support\s+app)\b"),
             _c(r"\b[a-z0-9_\-]+\.apk\b"),
@@ -247,7 +280,7 @@ DETECTION_RULES: tuple[DetectionRule, ...] = (
         weight=26,
         severity="HIGH",
         reason="Invokes law enforcement, tax agencies, or regulators to intimidate the recipient into immediate compliance.",
-        tactics=("Authority Impersonation", "Fear"),
+        tactics=("Authority Impersonation", "Fear & Threat"),
         patterns=(
             _c(r"\b(?:digital\s+arrest|arrest\s+warrant|parcel\s+(?:has\s+been\s+)?seized|illegal\s+(?:drugs|items)\s+in\s+your\s+parcel)\b"),
             _c(r"\b(?:income\s+tax\s+(?:department|notice|refund)|cyber\s+(?:cell|police)\s+(?:notice|warning)|cbi\s+(?:officer|notice)|sebi\s+notice|trai\s+(?:notice|disconnect))\b"),
@@ -263,7 +296,7 @@ DETECTION_RULES: tuple[DetectionRule, ...] = (
         weight=16,
         severity="MEDIUM",
         reason="Tells the recipient not to inform family, friends, or bank staff — a classic social engineering red flag.",
-        tactics=("Secrecy", "Emotional Manipulation"),
+        tactics=("Secrecy & Isolation",),
         patterns=(
             _c(r"\b(?:do\s+not\s+tell\s+(?:anyone|anybody|your\s+family|bank)|don'?t\s+(?:inform|share\s+this\s+with)\s+(?:anyone|your\s+family|police))\b"),
             _c(r"\b(?:keep\s+(?:this|it)\s+(?:confidential|secret|between\s+us)|strictly\s+private\s+call|stay\s+on\s+(?:the\s+)?call)\b"),
@@ -271,13 +304,45 @@ DETECTION_RULES: tuple[DetectionRule, ...] = (
         missing_verification="A trusted second opinion from a family member, friend, or official branch representative.",
         recommended_action="Break isolation immediately — speak with a trusted family member or official representative before acting.",
     ),
+    DetectionRule(
+        rule_id="emotional_manipulation",
+        category="emotional_manipulation",
+        label="Emotional manipulation or guilt/emergency coercion",
+        weight=16,
+        severity="MEDIUM",
+        reason="Uses guilt, trust appeals, shame, or personal emergency stories to override skeptical judgment.",
+        tactics=("Emotional Manipulation",),
+        patterns=(
+            _c(r"\b(?:you\s+will\s+regret|don'?t\s+break\s+(?:my|our)\s+trust|we\s+trusted\s+you|your\s+family\s+will\s+suffer|last\s+hope|save\s+your\s+family)\b"),
+            _c(r"\b(?:hospital\s+emergency|medical\s+emergency\s+(?:need|help)|desperately\s+need\s+(?:money|help|funds)|life\s+savings\s+at\s+risk|avoid\s+(?:embarrassment|humiliation|shame)|it'?s?\s+your\s+fault)\b"),
+            _c(r"\b(?:do\s+you\s+not\s+care|prove\s+your\s+loyalty|don'?t\s+let\s+(?:me|us)\s+down)\b"),
+        ),
+        missing_verification="Direct voice or in-person confirmation with the person or a trusted family member.",
+        recommended_action="Pause when a message triggers strong emotion — verify urgent pleas using a separate known phone number.",
+    ),
+    DetectionRule(
+        rule_id="social_proof",
+        category="social_proof",
+        label="Social proof or bandwagon persuasion claim",
+        weight=12,
+        severity="LOW",
+        reason="Claims crowds of other people already joined, won, or earned money to create false legitimacy.",
+        tactics=("Social Proof",),
+        patterns=(
+            _c(r"\b(?:thousands|hundreds|millions|lakhs?)\s+(?:of\s+)?(?:people|users|students|indians|members|employees|winners)\s+(?:have\s+)?(?:already\s+)?(?:earned|joined|won|received|withdrawn|benefited|trusted)\b"),
+            _c(r"\b(?:everyone|everybody|others)\s+(?:is|are)\s+(?:already\s+)?(?:earning|joining|making\s+money|getting\s+paid|withdrawing)\b"),
+            _c(r"\b(?:already\s+paid\s+out|verified\s+by\s+\d[\d,+]*\s+(?:users|people|customers)|don'?t\s+be\s+left\s+behind|\d{2,3}%\s+success\s+rate|joined\s+today\s+and\s+earned)\b"),
+        ),
+        missing_verification="Independent, verifiable reviews outside the sender's own message or private group.",
+        recommended_action="Ignore unverifiable crowd claims or screenshots of payouts — they are frequently fabricated.",
+    ),
 )
 
 # High-risk combination bonuses reflecting how real-world scams stack tactics.
 COMBO_BONUSES: tuple[tuple[frozenset[str], int, str], ...] = (
     (frozenset({"bank_kyc_impersonation", "suspicious_link"}), 15, "Bank/KYC lure combined with a suspicious link"),
     (frozenset({"otp_pin_password_request", "urgent_action"}), 15, "Credential request combined with urgent pressure"),
-    (frozenset({"fake_job_offer", "upfront_fee_request"}), 18, "Unsolicited job offer paired with an upfront fee"),
+    (frozenset({"fake_job_offer", "upfront_fee_request"}), 14, "Unsolicited job offer paired with an upfront fee"),
     (frozenset({"govt_authority_impersonation", "account_suspension_threat"}), 12, "Government impersonation paired with a threat"),
     (frozenset({"bank_kyc_impersonation", "account_suspension_threat"}), 12, "Bank/KYC impersonation paired with suspension threat"),
 )

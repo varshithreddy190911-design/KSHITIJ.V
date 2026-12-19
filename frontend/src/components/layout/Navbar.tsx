@@ -35,6 +35,9 @@ export function Navbar() {
           <Link to="/url-checker" className="font-semibold text-sky-300 transition-colors hover:text-white">
             URL Checker
           </Link>
+          <Link to="/screenshot" className="font-semibold text-sky-300 transition-colors hover:text-white">
+            Screenshot
+          </Link>
           <a href="#capabilities" className="transition-colors hover:text-white">
             Capabilities
           </a>
@@ -112,6 +115,13 @@ export function Navbar() {
               className="rounded-lg px-2 py-2 font-semibold text-sky-300 hover:bg-navy-900"
             >
               URL Checker (Zero-Fetch)
+            </Link>
+            <Link
+              to="/screenshot"
+              onClick={() => setMobileOpen(false)}
+              className="rounded-lg px-2 py-2 font-semibold text-sky-300 hover:bg-navy-900"
+            >
+              Screenshot Scanner (Local OCR)
             </Link>
             <a href="#capabilities" onClick={() => setMobileOpen(false)} className="rounded-lg px-2 py-2 hover:bg-navy-900">
               Capabilities

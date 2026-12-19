@@ -163,3 +163,30 @@ export interface UrlCheckResponse {
   limitations: string[];
   disclaimer: string;
 }
+
+export interface ScreenshotMetadata {
+  format: "PNG" | "JPEG" | "WEBP";
+  mime_type: "image/png" | "image/jpeg" | "image/webp";
+  width: number;
+  height: number;
+  size_bytes: number;
+}
+
+export interface OcrResult {
+  extracted_text: string;
+  character_count: number;
+  engine: string;
+  language_requested: string;
+  language_used: string;
+  ocr_succeeded: boolean;
+  warnings: string[];
+}
+
+export interface ScreenshotScanResponse {
+  analysis_source: "ocr_extracted_text";
+  external_ai_used: boolean;
+  screenshot: ScreenshotMetadata;
+  ocr: OcrResult;
+  analysis: ScanResponse | null;
+  retention_notice: string;
+}

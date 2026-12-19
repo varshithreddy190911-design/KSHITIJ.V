@@ -4,6 +4,7 @@ import type {
   HealthResponse,
   ScanRequest,
   ScanResponse,
+  ScreenshotScanResponse,
   UrlCheckRequest,
   UrlCheckResponse,
 } from "../types/api";
@@ -43,11 +44,12 @@ async function requestJson<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
+  const isFormData = options.body instanceof FormData;
   const response = await fetch(`${env.apiBaseUrl}${path}`, {
     ...options,
     headers: {
       Accept: "application/json",
-      ...(options.body ? { "Content-Type": "application/json" } : {}),
+      ...(!isFormData && options.body ? { "Content-Type": "application/json" } : {}),
       ...options.headers,
     },
   });
@@ -86,6 +88,28 @@ export function checkUrl(
   return requestJson<UrlCheckResponse>("/api/v1/url-check", {
     method: "POST",
     body: JSON.stringify(payload),
+    signal,
+  });
+}
+
+export function scanScreenshot(
+  params: {
+    file: File;
+    consent: boolean;
+    externalAiConsent: boolean;
+    language: string;
+  },
+  signal?: AbortSignal,
+): Promise<ScreenshotScanResponse> {
+  const formData = new FormData();
+  formData.append("file", params.file);
+  formData.append("consent", String(params.consent));
+  formData.append("external_ai_consent", String(params.externalAiConsent));
+  formData.append("language", params.language);
+
+  return requestJson<ScreenshotScanResponse>("/api/v1/screenshot-scan", {
+    method: "POST",
+    body: formData,
     signal,
   });
 }

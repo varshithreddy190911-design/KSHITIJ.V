@@ -515,18 +515,21 @@ export function ScannerPage() {
             </div>
             <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
               Scam DNA is generated automatically whenever you run the Universal Scam Scanner
-              above — there is no separate standalone form. Every scan maps matched phrases to
-              seven manipulation tactics:
+              above or the Screenshot Scanner — there is no separate standalone form. Every scan
+              maps matched phrases to ten manipulation tactics:
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               {[
-                "Urgency",
-                "Fear",
+                "Greed & Rewards",
+                "Advance Payment Trap",
+                "Urgency & Pressure",
+                "Scarcity & FOMO",
+                "Fear & Threat",
                 "Authority Impersonation",
-                "Greed",
-                "Social Pressure",
-                "Secrecy",
+                "Secrecy & Isolation",
+                "Credential Theft",
                 "Emotional Manipulation",
+                "Social Proof",
               ].map((tactic) => (
                 <Badge key={tactic} variant="neutral">
                   {tactic}

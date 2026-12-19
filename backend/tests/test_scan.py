@@ -94,12 +94,12 @@ def test_03_fake_bank_kyc_message_detected_high_risk_no_overlaps():
     assert body["risk_label"] == "High Risk"
     assert body["risk_score"] >= 60
     tactic_names = {t["name"] for t in body["detected_tactics"]}
-    assert "Urgency" in tactic_names
-    assert "Fear" in tactic_names
+    assert "Urgency & Pressure" in tactic_names
+    assert "Fear & Threat" in tactic_names
     assert "Authority Impersonation" in tactic_names
-    assert "Secrecy" in tactic_names
-    assert "Greed" not in tactic_names
-    assert "Social Pressure" not in tactic_names
+    assert "Secrecy & Isolation" not in tactic_names
+    assert "Greed & Rewards" not in tactic_names
+    assert "Advance Payment Trap" not in tactic_names
     assert any("cybercrime.gov.in" in a for a in body["recommended_actions"])
     _assert_evidence_invariants(message, body)
 
@@ -120,7 +120,7 @@ def test_04_fake_job_offer_detected():
     assert body["risk_label"] == "Suspicious"
     assert 30 <= body["risk_score"] <= 59
     tactic_names = {t["name"] for t in body["detected_tactics"]}
-    assert tactic_names == {"Greed", "Social Pressure"}
+    assert tactic_names == {"Greed & Rewards", "Secrecy & Isolation"}
     _assert_evidence_invariants(message, body)
 
 
@@ -138,10 +138,10 @@ def test_05_fake_job_with_upfront_registration_fee_high_risk():
     assert body["risk_score"] >= 60
     assert any("registration" in ind.lower() for ind in body["suspicious_indicators"])
     tactic_names = {t["name"] for t in body["detected_tactics"]}
-    assert "Greed" in tactic_names
-    assert "Social Pressure" in tactic_names
-    assert "Fear" not in tactic_names
-    assert "Secrecy" not in tactic_names
+    assert "Greed & Rewards" in tactic_names
+    assert "Advance Payment Trap" in tactic_names
+    assert "Fear & Threat" not in tactic_names
+    assert "Secrecy & Isolation" not in tactic_names
     _assert_evidence_invariants(message, body)
 
 
@@ -154,10 +154,11 @@ def test_06_otp_theft_message_no_unbacked_tactics():
     assert body["risk_level"] == "HIGH"
     assert body["risk_label"] == "High Risk"
     tactic_names = {t["name"] for t in body["detected_tactics"]}
-    assert "Secrecy" in tactic_names
-    assert "Urgency" in tactic_names
-    assert "Greed" not in tactic_names
-    assert "Fear" not in tactic_names
+    assert "Credential Theft" in tactic_names
+    assert "Secrecy & Isolation" in tactic_names
+    assert "Urgency & Pressure" in tactic_names
+    assert "Greed & Rewards" not in tactic_names
+    assert "Fear & Threat" not in tactic_names
     assert any("Never share OTP" in a for a in body["recommended_actions"])
     _assert_evidence_invariants(message, body)
 
@@ -185,7 +186,7 @@ def test_08_suspicious_link_detected_without_fetching():
     assert any("link" in ind.lower() for ind in body["suspicious_indicators"])
     assert any("never visited" in lim.lower() for lim in body["limitations"])
     tactic_names = {t["name"] for t in body["detected_tactics"]}
-    assert tactic_names == {"Secrecy"}
+    assert tactic_names == set()
     _assert_evidence_invariants(message, body)
 
 
@@ -320,7 +321,7 @@ def test_17_suspicious_language_insufficient_evidence_returns_inconclusive():
     assert 0 < body["risk_score"] < 30
     assert "insufficient evidence" in body["summary"].lower()
     tactic_names = {t["name"] for t in body["detected_tactics"]}
-    assert tactic_names == {"Urgency"}
+    assert tactic_names == {"Urgency & Pressure"}
     _assert_evidence_invariants(message, body)
 
 
@@ -334,5 +335,243 @@ def test_18_score_label_and_otp_without_urgency_no_fear_or_greed():
     assert body["risk_label"] == "Suspicious"
     assert 30 <= body["risk_score"] <= 59
     tactic_names = {t["name"] for t in body["detected_tactics"]}
-    assert tactic_names == {"Secrecy"}
+    assert tactic_names == {"Credential Theft"}
     _assert_evidence_invariants(message, body)
+
+
+def test_19_exact_user_fake_job_sample_detects_four_expected_tactics():
+    client = _make_client()
+    message = (
+        "Congratulations! You have been selected for a work-from-home job. "
+        "Pay ₹499 registration fees immediately to activate your account. "
+        "Limited vacancies available!"
+    )
+    response = client.post("/api/v1/scan", json={"message": message, "consent": True})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["risk_level"] == "HIGH"
+    assert body["risk_label"] == "High Risk"
+    assert body["risk_score"] >= 60
+
+    tactics = {t["name"]: t for t in body["detected_tactics"]}
+    assert set(tactics.keys()) == {
+        "Greed & Rewards",
+        "Advance Payment Trap",
+        "Urgency & Pressure",
+        "Scarcity & FOMO",
+    }
+    assert tactics["Greed & Rewards"]["severity"] == "HIGH"
+    assert tactics["Advance Payment Trap"]["severity"] == "HIGH"
+    assert tactics["Urgency & Pressure"]["severity"] == "MEDIUM"
+    assert tactics["Scarcity & FOMO"]["severity"] == "LOW"
+    assert any("registration fees" in e.lower() for e in tactics["Advance Payment Trap"]["evidence"])
+    assert any("work-from-home job" in e.lower() for e in tactics["Greed & Rewards"]["evidence"])
+    assert any("immediately" in e.lower() for e in tactics["Urgency & Pressure"]["evidence"])
+    assert any("limited vacancies" in e.lower() for e in tactics["Scarcity & FOMO"]["evidence"])
+    _assert_evidence_invariants(message, body)
+
+
+def test_20_all_ten_tactics_detected_individually():
+    client = _make_client()
+    cases = [
+        ("Greed & Rewards", "Congratulations! You won a cash prize of Rs. 50000 in the draw."),
+        ("Advance Payment Trap", "Please pay processing fees to continue with your application review."),
+        ("Urgency & Pressure", "Please act now and respond within 15 minutes before the request closes."),
+        ("Scarcity & FOMO", "Only 3 slots left for this session — closing soon so apply thoughtfully."),
+        ("Fear & Threat", "Your bank account will be frozen today after policy review completes."),
+        ("Authority Impersonation", "Dear valued customer, your PAN card update is required by bank team."),
+        ("Secrecy & Isolation", "Please keep this strictly confidential and do not tell your family members."),
+        ("Credential Theft", "Enter your UPI PIN to verify this transaction on our portal."),
+        ("Emotional Manipulation", "Please don't break my trust, this is a hospital emergency for our family."),
+        ("Social Proof", "Thousands of users have already earned steady payouts with our new program."),
+    ]
+    for expected_tactic, msg in cases:
+        res = client.post("/api/v1/scan", json={"message": msg, "consent": True})
+        assert res.status_code == 200, f"Failed for {expected_tactic}"
+        body = res.json()
+        tactics = {t["name"]: t for t in body["detected_tactics"]}
+        assert expected_tactic in tactics, (
+            f"Expected {expected_tactic!r} for {msg!r}, got {set(tactics.keys())}"
+        )
+        assert len(tactics[expected_tactic]["evidence"]) >= 1
+        assert tactics[expected_tactic]["severity"] in {"LOW", "MEDIUM", "HIGH"}
+        _assert_evidence_invariants(msg, body)
+
+
+def test_21_combined_digital_arrest_and_social_proof_scams():
+    client = _make_client()
+    digital_arrest = (
+        "CBI officer notice: Digital arrest warrant issued for your Aadhaar misuse. "
+        "Do not tell your family and stay on the call or your family will suffer. "
+        "Pay ₹25000 clearance fee immediately!"
+    )
+    res1 = client.post("/api/v1/scan", json={"message": digital_arrest, "consent": True})
+    assert res1.status_code == 200
+    body1 = res1.json()
+    assert body1["risk_level"] == "HIGH"
+    tactic_names1 = {t["name"] for t in body1["detected_tactics"]}
+    assert {
+        "Authority Impersonation",
+        "Fear & Threat",
+        "Secrecy & Isolation",
+        "Emotional Manipulation",
+        "Advance Payment Trap",
+        "Urgency & Pressure",
+    }.issubset(tactic_names1)
+    # No duplicate tactic entries.
+    assert len(body1["detected_tactics"]) == len(tactic_names1)
+    _assert_evidence_invariants(digital_arrest, body1)
+
+    task_scam = (
+        "Earn ₹3000 per day liking YouTube videos! Everyone is already earning and "
+        "thousands of students have already joined. Only 2 openings left — don't miss out!"
+    )
+    res2 = client.post("/api/v1/scan", json={"message": task_scam, "consent": True})
+    assert res2.status_code == 200
+    body2 = res2.json()
+    tactic_names2 = {t["name"] for t in body2["detected_tactics"]}
+    assert {"Greed & Rewards", "Social Proof", "Scarcity & FOMO"}.issubset(tactic_names2)
+    _assert_evidence_invariants(task_scam, body2)
+
+
+def test_22_strength_escalation_with_multiple_evidence_phrases():
+    client = _make_client()
+    single_scarcity = "Our community workshop has limited seats available for registered attendees."
+    multi_scarcity = (
+        "Our workshop has limited seats available — only 2 slots left and closing soon."
+    )
+    b_single = client.post("/api/v1/scan", json={"message": single_scarcity, "consent": True}).json()
+    b_multi = client.post("/api/v1/scan", json={"message": multi_scarcity, "consent": True}).json()
+
+    t_single = next(t for t in b_single["detected_tactics"] if t["name"] == "Scarcity & FOMO")
+    t_multi = next(t for t in b_multi["detected_tactics"] if t["name"] == "Scarcity & FOMO")
+    assert t_single["severity"] == "LOW"
+    assert t_multi["severity"] == "MEDIUM"
+    assert len(t_multi["evidence"]) >= 2
+
+
+def test_23_false_positive_resistance_for_ordinary_messages():
+    client = _make_client()
+    harmless_messages = [
+        "Congratulations on your graduation ceremony! Let's celebrate with dinner this weekend.",
+        "Reminder: limited parking is available near Gate 2 for the college annual day.",
+        "All team members joined the call on time and reviewed the project slides together.",
+        "Please remember to pay your college semester fee through the official student portal.",
+        "I am sorry I missed your message earlier, happy to help with the assignment tomorrow.",
+    ]
+    for msg in harmless_messages:
+        res = client.post("/api/v1/scan", json={"message": msg, "consent": True})
+        assert res.status_code == 200
+        body = res.json()
+        assert body["risk_score"] == 0, f"False positive on {msg!r}: {body['suspicious_indicators']}"
+        assert body["detected_tactics"] == [], f"Unexpected tactics on {msg!r}: {body['detected_tactics']}"
+        assert body["risk_level"] == "LOW"
+        assert body["risk_label"] == "Few Indicators Detected"
+        _assert_evidence_invariants(msg, body)
+
+
+def test_24_duplicate_tactic_prevention_and_no_unbacked_emotional_claim():
+    client = _make_client()
+    msg = (
+        "Limited vacancies available! Only 3 vacancies left. Few slots remaining. "
+        "Congratulations! You won a lottery prize."
+    )
+    res = client.post("/api/v1/scan", json={"message": msg, "consent": True})
+    assert res.status_code == 200
+    body = res.json()
+    names = [t["name"] for t in body["detected_tactics"]]
+    assert len(names) == len(set(names)), f"Duplicate tactics returned: {names}"
+    assert "Emotional Manipulation" not in names
+    assert "Greed & Rewards" in names
+    assert "Scarcity & FOMO" in names
+    _assert_evidence_invariants(msg, body)
+
+
+def test_25_urgency_phrases_detected_with_exact_evidence():
+    client = _make_client()
+    cases = [
+        ("immediate", "This request requires immediate verification of your profile details."),
+        ("immediately", "Please respond immediately regarding the account alert."),
+        ("activate immediately", "Please activate immediately to keep your service open."),
+        ("immediate activation", "Pay ₹499 registration fees for immediate activation."),
+        ("act now", "Please act now before the portal link closes tonight."),
+        ("right away", "Reply right away to confirm your booking details."),
+        ("without delay", "Complete the confirmation without delay today."),
+    ]
+    for expected_phrase, msg in cases:
+        res = client.post("/api/v1/scan", json={"message": msg, "consent": True})
+        assert res.status_code == 200, f"Failed for {expected_phrase!r}"
+        body = res.json()
+        tactics = {t["name"]: t for t in body["detected_tactics"]}
+        assert "Urgency & Pressure" in tactics, f"Missing urgency for {expected_phrase!r}"
+        evidence_lower = [e.lower() for e in tactics["Urgency & Pressure"]["evidence"]]
+        assert expected_phrase in evidence_lower, (
+            f"Expected exact phrase {expected_phrase!r} in {evidence_lower}"
+        )
+        # Ensure inner "immediate"/"immediately" did not duplicate alongside full phrase.
+        if expected_phrase == "immediate activation":
+            assert "immediate" not in evidence_lower
+            assert tactics["Urgency & Pressure"]["severity"] == "MEDIUM"
+        if expected_phrase == "activate immediately":
+            assert "immediately" not in evidence_lower
+            assert tactics["Urgency & Pressure"]["severity"] == "MEDIUM"
+        _assert_evidence_invariants(msg, body)
+
+
+def test_26_ordinary_non_urgent_immediate_phrases_do_not_trigger_urgency():
+    client = _make_client()
+    harmless = [
+        "Thank you for your immediate feedback on our presentation slides.",
+        "Please inform your immediate family about the graduation schedule.",
+        "Contact your immediate supervisor if you need leave next Friday.",
+        "Parking is available in the immediate area near the auditorium.",
+        "Keep the immediate surroundings clean after the workshop.",
+        "We should focus on our immediate plans for the semester project.",
+        "The room has immediate availability starting Monday morning.",
+    ]
+    for msg in harmless:
+        res = client.post("/api/v1/scan", json={"message": msg, "consent": True})
+        assert res.status_code == 200
+        body = res.json()
+        tactic_names = {t["name"] for t in body["detected_tactics"]}
+        assert "Urgency & Pressure" not in tactic_names, (
+            f"False positive Urgency & Pressure on {msg!r}: {body['detected_tactics']}"
+        )
+        assert body["risk_score"] == 0, f"Unexpected risk score on {msg!r}: {body['suspicious_indicators']}"
+        _assert_evidence_invariants(msg, body)
+
+
+def test_27_evidence_order_and_no_contained_duplicates_for_immediate_activation_sample():
+    client = _make_client()
+    message = (
+        "Congratulations! You have been selected for a work-from-home job. "
+        "Pay ₹499 registration fees for immediate activation. "
+        "Limited vacancies available!"
+    )
+    res = client.post("/api/v1/scan", json={"message": message, "consent": True})
+    assert res.status_code == 200
+    body = res.json()
+    tactics = {t["name"]: t for t in body["detected_tactics"]}
+
+    assert set(tactics.keys()) == {
+        "Greed & Rewards",
+        "Advance Payment Trap",
+        "Urgency & Pressure",
+        "Scarcity & FOMO",
+    }
+    # Separate items in exact message reading order (never concatenated).
+    assert tactics["Greed & Rewards"]["evidence"] == [
+        "Congratulations! You have been selected",
+        "work-from-home job",
+    ]
+    # Redundant inner "registration fees" dropped while fuller exact phrase kept.
+    assert tactics["Advance Payment Trap"]["evidence"] == ["Pay ₹499 registration fees"]
+    assert tactics["Advance Payment Trap"]["severity"] == "HIGH"
+    # Redundant inner "immediate" dropped while fuller exact phrase kept.
+    assert tactics["Urgency & Pressure"]["evidence"] == ["immediate activation"]
+    assert tactics["Urgency & Pressure"]["severity"] == "MEDIUM"
+    assert tactics["Scarcity & FOMO"]["evidence"] == ["Limited vacancies available"]
+    assert tactics["Scarcity & FOMO"]["severity"] == "LOW"
+    _assert_evidence_invariants(message, body)
+
+

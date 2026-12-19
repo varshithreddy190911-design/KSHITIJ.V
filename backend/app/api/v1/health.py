@@ -43,10 +43,10 @@ ROADMAP_FEATURES: list[FeatureStatus] = [
     ),
     FeatureStatus(
         id="screenshot_ocr",
-        name="Screenshot Scanner (OCR)",
+        name="Screenshot Scanner (Local OCR)",
         phase=5,
-        status="planned",
-        summary="Validated image upload, OCR text extraction, and AI-powered scam analysis.",
+        status="implemented",
+        summary="In-memory PNG/JPEG/WebP validation, local Tesseract OCR, and reused Phase 2 scam analysis.",
     ),
     FeatureStatus(
         id="crowdshield",
@@ -68,6 +68,8 @@ ROADMAP_FEATURES: list[FeatureStatus] = [
 @router.get("/health", response_model=HealthResponse, summary="Check API health")
 def health_check(settings: Settings = Depends(get_settings)) -> HealthResponse:
     """Return service health and honest subsystem readiness."""
+    from app.services.screenshot.ocr import is_tesseract_available
+
     if settings.analysis_provider == "mock":
         scanner_status = "mock_mode"
     else:
@@ -79,6 +81,8 @@ def health_check(settings: Settings = Depends(get_settings)) -> HealthResponse:
         url_status = "ready"
     else:
         url_status = "heuristic_only"
+
+    ocr_status = "ready" if is_tesseract_available(settings.tesseract_cmd) else "not_configured"
 
     return HealthResponse(
         status="ok",
@@ -92,7 +96,7 @@ def health_check(settings: Settings = Depends(get_settings)) -> HealthResponse:
             ai_scanner=scanner_status,
             database="ready",
             url_intelligence=url_status,
-            screenshot_ocr="planned_phase_5",
+            screenshot_ocr=ocr_status,
         ),
     )
 

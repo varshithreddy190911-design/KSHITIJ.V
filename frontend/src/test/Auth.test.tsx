@@ -50,9 +50,9 @@ describe("PhishGuard Authentication & Protected Routes", () => {
     expect(screen.getByText(/Checking your session…/i)).toBeInTheDocument();
   });
 
-  it("redirects unauthenticated visitors on /screenshot to /login while keeping /scanner and /url-checker public", async () => {
+  it("redirects unauthenticated visitors on /crowdshield to /login while keeping /scanner, /url-checker, and /screenshot public", async () => {
     mockAuthState({ user: null, loading: false });
-    renderAt("/screenshot");
+    renderAt("/crowdshield");
     expect(
       await screen.findByRole("heading", { name: /Sign in to PhishGuard/i }),
     ).toBeInTheDocument();

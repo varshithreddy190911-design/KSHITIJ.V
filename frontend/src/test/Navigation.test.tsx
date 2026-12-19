@@ -62,12 +62,26 @@ describe("Feature cards and navigation audit", () => {
     expect(screen.getByRole("button", { name: /Inspect URL/i })).toBeInTheDocument();
   });
 
-  it("keeps future Phase 5-7 capability cards non-clickable and clearly labeled as planned", () => {
+  it("clicking the Screenshot Scanner capability card navigates to public ScreenshotScannerPage", async () => {
+    renderAt("/");
+    const capabilitiesSection = document.getElementById("capabilities")!;
+    const screenshotLink = within(capabilitiesSection).getByRole("link", {
+      name: /Screenshot Scanner/i,
+    });
+    expect(screenshotLink).toHaveAttribute("href", "/screenshot");
+
+    fireEvent.click(screenshotLink);
+    expect(
+      await screen.findByRole("heading", { name: /Screenshot Scanner & OCR/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Scan Screenshot/i })).toBeInTheDocument();
+  });
+
+  it("keeps future Phase 6-7 capability cards non-clickable and clearly labeled as planned", () => {
     renderAt("/");
     const capabilitiesSection = document.getElementById("capabilities")!;
 
     for (const title of [
-      "Screenshot Scanner",
       "CrowdShield",
       "Scam Academy & Multilingual",
     ]) {
@@ -79,7 +93,7 @@ describe("Feature cards and navigation audit", () => {
 
     expect(
       within(capabilitiesSection).getAllByText(/Planned — not yet implemented/i),
-    ).toHaveLength(3);
+    ).toHaveLength(2);
   });
 
   it("provides direct Scanner access from main navbar", async () => {

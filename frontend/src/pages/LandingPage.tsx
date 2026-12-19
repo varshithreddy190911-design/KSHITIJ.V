@@ -56,10 +56,12 @@ const CAPABILITIES = [
   {
     icon: Image,
     title: "Screenshot Scanner",
-    badge: "Planned · Phase 5",
-    status: "planned" as const,
+    badge: "Local OCR · P5",
+    status: "active" as const,
+    to: "/screenshot",
+    cta: "Scan a Screenshot",
     description:
-      "Upload suspicious message screenshots with strict validation, OCR text extraction, and guided verification steps.",
+      "Upload suspicious message screenshots for validated in-memory backend OCR extraction and offline scam analysis.",
   },
   {
     icon: ShieldAlert,
@@ -83,8 +85,8 @@ const ROADMAP = [
   { phase: "Phase 1", title: "Foundation & Security Shell", status: "Completed" },
   { phase: "Phase 2", title: "Core Scanner & Scam DNA (Mock)", status: "Completed" },
   { phase: "Phase 3", title: "Accounts, Auth & History (RLS)", status: "Completed" },
-  { phase: "Phase 4", title: "URL Intelligence (Zero-Fetch)", status: "Active" },
-  { phase: "Phase 5", title: "Screenshot Scanner (OCR)", status: "Planned" },
+  { phase: "Phase 4", title: "URL Intelligence (Zero-Fetch)", status: "Completed" },
+  { phase: "Phase 5", title: "Screenshot Scanner (Local OCR)", status: "Active" },
   { phase: "Phase 6", title: "CrowdShield Community", status: "Planned" },
   { phase: "Phase 7", title: "Multilingual & Scam Academy", status: "Planned" },
   { phase: "Phase 8", title: "Family Guardian & Alerts", status: "Planned" },
@@ -370,8 +372,8 @@ export function LandingPage() {
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-8 sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <BrandLogo showTagline />
           <p className="text-xs text-slate-500">
-            PhishGuard v0.2.0 · Phase 2 (Mock Mode). Does not guarantee any message is safe — always
-            verify through official channels.
+            PhishGuard v0.5.0 · Phase 5 (Mock Mode &amp; Local OCR). Does not guarantee any message
+            is safe — always verify through official channels.
           </p>
         </div>
       </footer>

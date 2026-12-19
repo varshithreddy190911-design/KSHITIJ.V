@@ -187,16 +187,19 @@ export function ScanResultsPanel({ message, result }: ScanResultsPanelProps) {
                   {tactic.explanation}
                 </p>
                 {tactic.evidence.length > 0 && (
-                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  <ul
+                    className="mt-2.5 space-y-1.5"
+                    aria-label={`Supporting evidence for ${tactic.name}`}
+                  >
                     {tactic.evidence.map((snippet) => (
-                      <span
+                      <li
                         key={snippet}
-                        className="rounded border border-slate-700 bg-navy-900 px-2 py-0.5 font-mono text-[11px] text-slate-300"
+                        className="w-fit max-w-full break-words rounded border border-slate-700 bg-navy-900 px-2 py-0.5 font-mono text-[11px] text-slate-300"
                       >
                         {snippet}
-                      </span>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 )}
               </div>
             ))}

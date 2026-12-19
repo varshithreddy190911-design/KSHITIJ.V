@@ -29,20 +29,22 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 class RequestSizeLimitMiddleware(BaseHTTPMiddleware):
     """Reject oversized HTTP request bodies before reading them into memory."""
 
-    def __init__(self, app, max_bytes: int):
+    def __init__(self, app, max_bytes: int, upload_paths: dict[str, int] | None = None):
         super().__init__(app)
         self.max_bytes = max_bytes
+        self.upload_paths = upload_paths or {}
 
     async def dispatch(self, request: Request, call_next):
+        limit = self.upload_paths.get(request.url.path, self.max_bytes)
         content_length = request.headers.get("content-length")
         if content_length:
             try:
-                if int(content_length) > self.max_bytes:
+                if int(content_length) > limit:
                     return JSONResponse(
                         status_code=status.HTTP_413_CONTENT_TOO_LARGE,
                         content={
                             "error": "payload_too_large",
-                            "message": f"Request body exceeds the {self.max_bytes} byte limit.",
+                            "message": f"Request body exceeds the {limit} byte limit.",
                         },
                     )
             except ValueError:
@@ -70,6 +72,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
 
     from app.core.rate_limit import SlidingWindowRateLimiter
+    from app.services.screenshot.ocr import TesseractOcrProvider
 
     app.state.scan_rate_limiter = SlidingWindowRateLimiter(
         max_requests=app_settings.scan_rate_limit_requests,
@@ -79,6 +82,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         max_requests=app_settings.url_check_rate_limit_requests,
         window_seconds=app_settings.url_check_rate_limit_window_seconds,
     )
+    app.state.screenshot_rate_limiter = SlidingWindowRateLimiter(
+        max_requests=app_settings.screenshot_rate_limit_requests,
+        window_seconds=app_settings.screenshot_rate_limit_window_seconds,
+    )
+    app.state.ocr_provider = TesseractOcrProvider(
+        tesseract_cmd=app_settings.tesseract_cmd,
+        timeout_seconds=app_settings.ocr_timeout_seconds,
+        max_concurrent_jobs=app_settings.ocr_max_concurrent_jobs,
+    )
     app.dependency_overrides[get_settings] = lambda: app_settings
 
     # Order matters: outermost middleware runs first on requests, last on responses.
@@ -86,6 +98,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(
         RequestSizeLimitMiddleware,
         max_bytes=app_settings.max_request_size_bytes,
+        upload_paths={
+            # Allow 256 KB multipart framing overhead above the strict image byte limit.
+            "/api/v1/screenshot-scan": app_settings.max_screenshot_upload_bytes + 262_144,
+        },
     )
     app.add_middleware(
         CORSMiddleware,

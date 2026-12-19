@@ -21,6 +21,7 @@ from app.services.analysis.rules import (
 )
 
 SEVERITY_RANK: dict[SeverityLevel, int] = {"LOW": 1, "MEDIUM": 2, "HIGH": 3}
+RANK_TO_SEVERITY: dict[int, SeverityLevel] = {1: "LOW", 2: "MEDIUM", 3: "HIGH"}
 
 RISK_LABELS: dict[RiskLevel, str] = {
     "LOW": "Few Indicators Detected",
@@ -34,7 +35,15 @@ INDIA_REPORTING_ACTIONS = [
 ]
 
 # Rules that remain ambiguous on their own in very short messages lacking context.
-WEAK_STANDALONE_RULE_IDS = frozenset({"urgent_action", "off_platform_redirect", "secrecy_isolation"})
+WEAK_STANDALONE_RULE_IDS = frozenset(
+    {
+        "urgent_action",
+        "scarcity_fomo",
+        "social_proof",
+        "off_platform_redirect",
+        "secrecy_isolation",
+    }
+)
 
 
 @dataclass(frozen=True)
@@ -224,36 +233,68 @@ class MockRuleAnalysisProvider(AnalysisProvider):
             for c in selected_evidence
         ]
 
-        # Build Scam DNA strictly from accepted evidence spans — every tactic MUST have evidence.
-        tactic_evidence: dict[str, list[str]] = {}
-        tactic_severity: dict[str, SeverityLevel] = {}
+        # Build Scam DNA from all matched rule candidates (independent of highlight overlap pruning)
+        # so an overlapping span from a different tactic never erases another valid tactic.
+        # Within the same tactic, keep exact unique spans, drop redundant inner substrings, and
+        # preserve natural message reading order.
+        tactic_candidates: dict[str, list[_CandidateEvidence]] = {}
+        tactic_base_rank: dict[str, int] = {}
+        tactic_rule_categories: dict[str, set[str]] = {}
 
-        for cand in selected_evidence:
+        for cand in candidates:
             for tactic_name in cand.tactics:
-                if tactic_name not in TACTIC_TEMPLATES:
+                if tactic_name not in TACTIC_TEMPLATES or not cand.text:
                     continue
-                tactic_evidence.setdefault(tactic_name, [])
-                if cand.text not in tactic_evidence[tactic_name]:
-                    tactic_evidence[tactic_name].append(cand.text)
-
-                current_sev = tactic_severity.get(tactic_name, "LOW")
-                if SEVERITY_RANK[cand.severity] > SEVERITY_RANK[current_sev]:
-                    tactic_severity[tactic_name] = cand.severity
+                tactic_candidates.setdefault(tactic_name, []).append(cand)
+                tactic_rule_categories.setdefault(tactic_name, set()).add(cand.category)
+                cand_rank = SEVERITY_RANK[cand.severity]
+                if cand_rank > tactic_base_rank.get(tactic_name, 0):
+                    tactic_base_rank[tactic_name] = cand_rank
 
         detected_tactics: list[DetectedTactic] = []
-        for tactic_name, evidences in tactic_evidence.items():
-            if not evidences:
+        for tactic_name, raw_cands in tactic_candidates.items():
+            # Select longer spans first so inner duplicate matches (e.g., "immediate" inside
+            # "immediate activation", or "registration fees" inside "Pay ₹499 registration fees")
+            # are dropped cleanly while separate non-overlapping phrases are preserved.
+            prioritized = sorted(
+                raw_cands,
+                key=lambda c: (-(c.end - c.start), -SEVERITY_RANK[c.severity], c.start),
+            )
+            kept: list[_CandidateEvidence] = []
+            seen_keys: set[str] = set()
+            for cand in prioritized:
+                key = cand.text.lower()
+                if key in seen_keys:
+                    continue
+                overlaps_same_tactic = any(
+                    not (cand.end <= s.start or cand.start >= s.end) for s in kept
+                )
+                if overlaps_same_tactic:
+                    continue
+                seen_keys.add(key)
+                kept.append(cand)
+
+            if not kept:
                 continue
+
+            # Order final evidence phrases by position in the original message.
+            kept.sort(key=lambda c: (c.start, c.end))
+            evidences = [c.text for c in kept]
+
             template = TACTIC_TEMPLATES[tactic_name]
+            rank = tactic_base_rank.get(tactic_name, 1)
+            # Escalate one tier when supported by multiple distinct phrases or rules.
+            if len(evidences) >= 2 or len(tactic_rule_categories[tactic_name]) >= 2:
+                rank = min(3, rank + 1)
             detected_tactics.append(
                 DetectedTactic(
                     name=template.name,
-                    severity=tactic_severity.get(tactic_name, "LOW"),
+                    severity=RANK_TO_SEVERITY[rank],
                     explanation=template.explanation,
                     evidence=evidences[:3],
                 )
             )
-        detected_tactics.sort(key=lambda t: SEVERITY_RANK[t.severity], reverse=True)
+        detected_tactics.sort(key=lambda t: (-SEVERITY_RANK[t.severity], t.name))
 
         # Notice ordinary URLs without claiming we visited them.
         has_any_url = bool(URL_GENERAL_PATTERN.search(message))

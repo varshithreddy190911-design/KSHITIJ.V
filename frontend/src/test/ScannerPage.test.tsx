@@ -221,4 +221,50 @@ describe("ScannerPage (Phase 2 Mock Mode)", () => {
     });
     expect(await screen.findByTestId("scan-results-panel")).toBeInTheDocument();
   });
+
+  it("renders multiple Scam DNA evidence phrases as separate list items without concatenating", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        ...MOCK_HIGH_RISK_RESPONSE,
+        detected_tactics: [
+          {
+            name: "Greed & Rewards",
+            severity: "HIGH",
+            explanation:
+              "Promises unusually easy money, prizes, instant selection, or rewards to entice quick action.",
+            evidence: ["Congratulations! You have been selected", "work-from-home job"],
+          },
+          {
+            name: "Urgency & Pressure",
+            severity: "MEDIUM",
+            explanation: "Creates artificial time pressure so you react quickly before verifying.",
+            evidence: ["immediate activation"],
+          },
+        ],
+      }),
+    } as Response);
+
+    renderScanner();
+    fireEvent.change(screen.getByLabelText(/Suspicious Message Text/i), {
+      target: {
+        value:
+          "Congratulations! You have been selected for a work-from-home job. Pay ₹499 registration fees for immediate activation.",
+      },
+    });
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: /Analyze Message/i }));
+
+    const list = await screen.findByRole("list", {
+      name: /Supporting evidence for Greed & Rewards/i,
+    });
+    const items = list.querySelectorAll("li");
+    expect(items).toHaveLength(2);
+    expect(items[0]).toHaveTextContent("Congratulations! You have been selected");
+    expect(items[1]).toHaveTextContent("work-from-home job");
+    expect(
+      screen.queryByText("work-from-home jobCongratulations! You have been selected"),
+    ).not.toBeInTheDocument();
+  });
 });
+

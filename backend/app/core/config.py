@@ -15,13 +15,13 @@ class Settings(BaseSettings):
     )
 
     app_name: str = "PhishGuard API"
-    app_version: str = "0.4.0"
-    app_phase: str = "Phase 4 — URL Intelligence (Heuristic Default)"
+    app_version: str = "0.5.0"
+    app_phase: str = "Phase 5 — Screenshot Scanner & Local OCR"
     environment: Literal["development", "staging", "production"] = "development"
 
     # Stored as comma-separated string in env so Pydantic Settings handles it cleanly.
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
-    max_request_size_bytes: int = 1_048_576  # 1 MB default limit
+    max_request_size_bytes: int = 1_048_576  # 1 MB default limit for JSON endpoints
 
     # Analysis provider settings (default: offline rule-based mock engine)
     analysis_provider: Literal["mock", "gemini"] = "mock"
@@ -42,6 +42,16 @@ class Settings(BaseSettings):
     url_check_rate_limit_window_seconds: int = 60
     google_safe_browsing_api_key: str | None = None
     virustotal_api_key: str | None = None
+
+    # Phase 5 Screenshot Scanner & local OCR settings
+    max_screenshot_upload_bytes: int = 5_242_880  # 5 MB default
+    max_screenshot_dimension: int = 6000
+    max_screenshot_pixels: int = 20_000_000  # 20 MP decompression-bomb cap
+    ocr_timeout_seconds: int = 10
+    ocr_max_concurrent_jobs: int = 2
+    screenshot_rate_limit_requests: int = 10
+    screenshot_rate_limit_window_seconds: int = 60
+    tesseract_cmd: str | None = None
 
     @field_validator("max_request_size_bytes")
     @classmethod
@@ -64,11 +74,48 @@ class Settings(BaseSettings):
             raise ValueError("max_url_length must be between 32 and 8192 characters.")
         return value
 
+    @field_validator("max_screenshot_upload_bytes")
+    @classmethod
+    def validate_max_screenshot_upload_bytes(cls, value: int) -> int:
+        if value < 1024 or value > 10_485_760:
+            raise ValueError("max_screenshot_upload_bytes must be between 1024 and 10485760 bytes.")
+        return value
+
+    @field_validator("max_screenshot_dimension")
+    @classmethod
+    def validate_max_screenshot_dimension(cls, value: int) -> int:
+        if value < 100 or value > 12_000:
+            raise ValueError("max_screenshot_dimension must be between 100 and 12000 pixels.")
+        return value
+
+    @field_validator("max_screenshot_pixels")
+    @classmethod
+    def validate_max_screenshot_pixels(cls, value: int) -> int:
+        if value < 10_000 or value > 50_000_000:
+            raise ValueError("max_screenshot_pixels must be between 10000 and 50000000.")
+        return value
+
+    @field_validator("ocr_timeout_seconds")
+    @classmethod
+    def validate_ocr_timeout(cls, value: int) -> int:
+        if value < 1 or value > 60:
+            raise ValueError("ocr_timeout_seconds must be between 1 and 60 seconds.")
+        return value
+
+    @field_validator("ocr_max_concurrent_jobs")
+    @classmethod
+    def validate_ocr_concurrency(cls, value: int) -> int:
+        if value < 1 or value > 16:
+            raise ValueError("ocr_max_concurrent_jobs must be between 1 and 16.")
+        return value
+
     @field_validator(
         "scan_rate_limit_requests",
         "scan_rate_limit_window_seconds",
         "url_check_rate_limit_requests",
         "url_check_rate_limit_window_seconds",
+        "screenshot_rate_limit_requests",
+        "screenshot_rate_limit_window_seconds",
     )
     @classmethod
     def validate_positive_rate_limit(cls, value: int) -> int:
