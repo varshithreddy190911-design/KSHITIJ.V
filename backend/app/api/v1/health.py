@@ -1,0 +1,104 @@
+from datetime import datetime, timezone
+
+from fastapi import APIRouter, Depends
+
+from app.core.config import Settings, get_settings
+from app.schemas.health import (
+    ApiInfoResponse,
+    FeatureStatus,
+    HealthResponse,
+    ServiceChecks,
+)
+
+router = APIRouter(tags=["Health & Metadata"])
+
+ROADMAP_FEATURES: list[FeatureStatus] = [
+    FeatureStatus(
+        id="foundation",
+        name="API Health & Security Foundation",
+        phase=1,
+        status="implemented",
+        summary="Versioned FastAPI service with strict CORS, security headers, body limits, and typed schemas.",
+    ),
+    FeatureStatus(
+        id="universal_scanner",
+        name="Universal Scam Scanner & Scam DNA (Mock Mode)",
+        phase=2,
+        status="mock_mode",
+        summary="Stateless rule-based mock analysis engine. Gemini AI integration is planned via provider interface.",
+    ),
+    FeatureStatus(
+        id="accounts_history",
+        name="Accounts, Auth & Scan History",
+        phase=3,
+        status="planned",
+        summary="Supabase authentication, user profiles, privacy controls, and optional scan history.",
+    ),
+    FeatureStatus(
+        id="url_intelligence",
+        name="URL Intelligence",
+        phase=4,
+        status="planned",
+        summary="URL structure inspection, SSRF-safe domain checks, and threat intelligence APIs.",
+    ),
+    FeatureStatus(
+        id="screenshot_ocr",
+        name="Screenshot Scanner (OCR)",
+        phase=5,
+        status="planned",
+        summary="Validated image upload, OCR text extraction, and AI-powered scam analysis.",
+    ),
+    FeatureStatus(
+        id="crowdshield",
+        name="CrowdShield Community Intelligence",
+        phase=6,
+        status="planned",
+        summary="Privacy-safe community scam reporting with moderation and abuse prevention.",
+    ),
+    FeatureStatus(
+        id="multilingual_academy",
+        name="Multilingual Support & Scam Academy",
+        phase=7,
+        status="planned",
+        summary="English, Hindi, and Telugu support alongside interactive scam awareness lessons.",
+    ),
+]
+
+
+@router.get("/health", response_model=HealthResponse, summary="Check API health")
+def health_check(settings: Settings = Depends(get_settings)) -> HealthResponse:
+    """Return service health and honest subsystem readiness."""
+    if settings.analysis_provider == "mock":
+        scanner_status = "mock_mode"
+    elif settings.has_gemini_key:
+        scanner_status = "not_configured"
+    else:
+        scanner_status = "not_configured"
+
+    return HealthResponse(
+        status="ok",
+        service=settings.app_name,
+        version=settings.app_version,
+        phase=settings.app_phase,
+        environment=settings.environment,
+        timestamp=datetime.now(timezone.utc),
+        checks=ServiceChecks(
+            api="ok",
+            ai_scanner=scanner_status,
+            database="planned_phase_3",
+            url_intelligence="planned_phase_4",
+            screenshot_ocr="planned_phase_5",
+        ),
+    )
+
+
+@router.get("/info", response_model=ApiInfoResponse, summary="Get API roadmap metadata")
+def api_info(settings: Settings = Depends(get_settings)) -> ApiInfoResponse:
+    """Return public metadata about implemented vs. planned capabilities."""
+    return ApiInfoResponse(
+        service=settings.app_name,
+        tagline="Don't Trust. Verify.",
+        version=settings.app_version,
+        current_phase=settings.app_phase,
+        features=ROADMAP_FEATURES,
+    )
