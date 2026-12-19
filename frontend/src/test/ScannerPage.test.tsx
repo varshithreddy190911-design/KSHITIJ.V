@@ -266,5 +266,90 @@ describe("ScannerPage (Phase 2 Mock Mode)", () => {
       screen.queryByText("work-from-home jobCongratulations! You have been selected"),
     ).not.toBeInTheDocument();
   });
-});
 
+  it("keeps CrowdShield consent separate and unchecked by default, never calls contribute when unchecked, and handles 503 gracefully when opted in", async () => {
+    const AuthContextModule = await import("../context/AuthContext");
+    vi.spyOn(AuthContextModule, "useAuth").mockReturnValue({
+      user: { id: "u-9", email: "member@example.com" } as never,
+      session: { access_token: "jwt-xyz" } as never,
+      loading: false,
+      isConfigured: true,
+      signUp: vi.fn(),
+      signIn: vi.fn(),
+      signOut: vi.fn(),
+      resendVerification: vi.fn(),
+    });
+
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.includes("/api/v1/crowdshield/contribute")) {
+        return {
+          ok: false,
+          status: 503,
+          json: async () => ({ detail: "CrowdShield is currently disabled." }),
+        } as Response;
+      }
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          ...MOCK_HIGH_RISK_RESPONSE,
+          crowdshield: {
+            status: "matched",
+            match_type: "similar",
+            cluster_id: "c-sim-1",
+            similarity_score: 0.88,
+            total_reports: 3,
+            distinct_users: 2,
+            scam_category: "bank_kyc",
+            risk_level: "HIGH",
+            tactic_names: ["Urgency & Pressure"],
+            note: "Similar pattern matched.",
+          },
+        }),
+      } as Response;
+    });
+
+    renderScanner();
+
+    const communityCheckbox = screen.getByLabelText(/contribute anonymized pattern to CrowdShield/i);
+    expect(communityCheckbox).not.toBeChecked();
+
+    fireEvent.change(screen.getByLabelText(/Suspicious Message Text/i), {
+      target: { value: "URGENT: Your account will be blocked today." },
+    });
+    fireEvent.click(screen.getByLabelText(/^I consent/i));
+    fireEvent.click(screen.getByRole("button", { name: /Analyze Message/i }));
+
+    expect(await screen.findByTestId("crowdshield-match-card")).toBeInTheDocument();
+    expect(screen.getByText("SIMILAR · 88%")).toBeInTheDocument();
+    expect(fetchSpy.mock.calls.some(([u]) => String(u).includes("/crowdshield/contribute"))).toBe(
+      false,
+    );
+
+    // Now opt in to CrowdShield and re-scan — verifies Bearer JWT & source_type="text_scan"
+    // and that a 503 from CrowdShield never hides the scan result.
+    fireEvent.click(communityCheckbox);
+    fireEvent.click(screen.getByRole("button", { name: /Analyze Message/i }));
+
+    await waitFor(() => {
+      expect(
+        fetchSpy.mock.calls.some(([u]) => String(u).includes("/crowdshield/contribute")),
+      ).toBe(true);
+    });
+    const contribCall = fetchSpy.mock.calls.find(([u]) =>
+      String(u).includes("/crowdshield/contribute"),
+    )!;
+    expect((contribCall[1]?.headers as Record<string, string>).Authorization).toBe(
+      "Bearer jwt-xyz",
+    );
+    expect(JSON.parse(String(contribCall[1]?.body))).toMatchObject({
+      community_consent: true,
+      source_type: "text_scan",
+    });
+
+    expect(await screen.findByText(/CrowdShield is currently disabled/i)).toBeInTheDocument();
+    expect(screen.getByTestId("scan-results-panel")).toBeInTheDocument();
+    expect(screen.getByTestId("community-impact-prompt")).toBeInTheDocument();
+  });
+});

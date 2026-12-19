@@ -354,4 +354,78 @@ describe("ScreenshotScannerPage (Phase 5)", () => {
     await waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(2));
     expect(await screen.findByTestId("screenshot-results-panel")).toBeInTheDocument();
   });
+
+  it("exposes 4 separate unchecked consents for signed-in users and sends inline community_consent with Bearer JWT only when opted in", async () => {
+    mockAuthState({
+      user: { id: "user-cs", email: "member@example.com" } as never,
+      session: { access_token: "jwt-screen" } as never,
+    });
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        ...SAMPLE_SUCCESS_RESPONSE,
+        analysis: {
+          ...SAMPLE_SUCCESS_RESPONSE.analysis!,
+          crowdshield: {
+            status: "matched",
+            match_type: "exact",
+            cluster_id: "cluster-ocr-1",
+            similarity_score: 1,
+            total_reports: 3,
+            distinct_users: 2,
+            scam_category: "bank_kyc",
+            risk_level: "HIGH",
+            tactic_names: ["Urgency & Pressure"],
+            note: "Exact match found.",
+          },
+        },
+        crowdshield_contribution: {
+          cluster_id: "cluster-ocr-1",
+          match_type: "exact",
+          total_reports: 3,
+          distinct_users: 2,
+          visible_publicly: true,
+          note: "Your anonymized OCR pattern joined an existing cluster.",
+        },
+      }),
+    } as Response);
+
+    renderScreenshotPage();
+
+    const checkboxes = screen.getAllByRole("checkbox");
+    expect(checkboxes).toHaveLength(4);
+    for (const cb of checkboxes) {
+      expect(cb).not.toBeChecked();
+    }
+
+    // Accurate privacy wording required for screenshot OCR contributions
+    expect(
+      screen.getByText(/OCR text is processed temporarily in backend memory/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/screenshots are never persisted/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/privacy-preserving keyed signatures are retained/i),
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/Choose screenshot image/i), {
+      target: { files: [makePngFile("scam.png")] },
+    });
+    fireEvent.click(screen.getByLabelText(/^I consent/i));
+    fireEvent.click(screen.getByLabelText(/contribute anonymized OCR pattern to CrowdShield/i));
+    fireEvent.click(screen.getByRole("button", { name: /Scan Screenshot/i }));
+
+    await waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(1));
+    const [, init] = fetchSpy.mock.calls[0];
+    const fd = init?.body as FormData;
+    expect(fd.get("consent")).toBe("true");
+    expect(fd.get("external_ai_consent")).toBe("false");
+    expect(fd.get("community_consent")).toBe("true");
+    expect((init?.headers as Record<string, string>).Authorization).toBe("Bearer jwt-screen");
+
+    expect(await screen.findByTestId("screenshot-crowdshield-contribution")).toBeInTheDocument();
+    expect(screen.getByTestId("crowdshield-match-card")).toBeInTheDocument();
+    expect(screen.getByTestId("community-impact-prompt")).toBeInTheDocument();
+  });
 });
+

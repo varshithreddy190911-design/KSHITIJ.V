@@ -12,22 +12,22 @@ export function DashboardPage() {
   return (
     <AppShell
       title="Security Dashboard"
-      subtitle="Phase 5 — Authenticated workspace, Mock Scanner, Scan History (RLS), URL Intelligence, and Local OCR Screenshot Scanner."
+      subtitle="Phase 6 — Authenticated workspace, Mock Scanner, Scan History (RLS), URL Intelligence, Local OCR Screenshot Scanner, and CrowdShield."
     >
       <div className="space-y-6">
         {/* Live backend status */}
         <ApiStatusBanner />
 
-        {/* Phase 5 summary metrics (strictly real project state, zero fake scan stats) */}
+        {/* Phase 6 summary metrics (strictly real project state, zero fake scan stats) */}
         <div className="grid gap-4 sm:grid-cols-3">
           <Card>
             <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-slate-400">
               <CheckCircle2 className="h-4 w-4 text-emerald-400" aria-hidden="true" />
               Current Milestone
             </div>
-            <p className="mt-2 text-2xl font-bold text-white">Phase 5</p>
+            <p className="mt-2 text-2xl font-bold text-white">Phase 6</p>
             <p className="mt-1 text-xs text-slate-400">
-              Screenshot Scanner with validated upload &amp; local backend OCR.
+              CrowdShield privacy-preserving community scam intelligence.
             </p>
           </Card>
 
@@ -36,9 +36,9 @@ export function DashboardPage() {
               <Clock className="h-4 w-4 text-sky-400" aria-hidden="true" />
               Next Milestone
             </div>
-            <p className="mt-2 text-2xl font-bold text-white">Phase 6</p>
+            <p className="mt-2 text-2xl font-bold text-white">Phase 7</p>
             <p className="mt-1 text-xs text-slate-400">
-              CrowdShield community scam reporting with moderation &amp; privacy.
+              Scam Academy and multilingual awareness (English, Hindi, Telugu).
             </p>
           </Card>
 

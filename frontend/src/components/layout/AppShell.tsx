@@ -132,11 +132,11 @@ export function AppShell({ title, subtitle, children }: AppShellProps) {
 
           <div className="rounded-xl border border-blue-500/20 bg-navy-950/80 p-3.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-white">Phase 5 · Active</span>
-              <Badge variant="warning">Local OCR</Badge>
+              <span className="text-xs font-semibold text-white">Phase 6 · Active</span>
+              <Badge variant="warning">CrowdShield</Badge>
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
-              Items marked <span className="font-mono text-slate-300">P6–P7</span> are planned for
+              Items marked <span className="font-mono text-slate-300">P7</span> are planned for
               upcoming phases and clearly labeled.
             </p>
             <Link

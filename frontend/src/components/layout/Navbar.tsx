@@ -38,6 +38,9 @@ export function Navbar() {
           <Link to="/screenshot" className="font-semibold text-sky-300 transition-colors hover:text-white">
             Screenshot
           </Link>
+          <Link to="/crowdshield" className="font-semibold text-sky-300 transition-colors hover:text-white">
+            CrowdShield
+          </Link>
           <a href="#capabilities" className="transition-colors hover:text-white">
             Capabilities
           </a>
@@ -122,6 +125,13 @@ export function Navbar() {
               className="rounded-lg px-2 py-2 font-semibold text-sky-300 hover:bg-navy-900"
             >
               Screenshot Scanner (Local OCR)
+            </Link>
+            <Link
+              to="/crowdshield"
+              onClick={() => setMobileOpen(false)}
+              className="rounded-lg px-2 py-2 font-semibold text-sky-300 hover:bg-navy-900"
+            >
+              CrowdShield (Community)
             </Link>
             <a href="#capabilities" onClick={() => setMobileOpen(false)} className="rounded-lg px-2 py-2 hover:bg-navy-900">
               Capabilities

@@ -70,8 +70,8 @@ export const APP_NAV_ITEMS: NavItem[] = [
     to: "/crowdshield",
     icon: ShieldAlert,
     phase: 6,
-    status: "planned",
-    shortDescription: "Community-reported scam indicators with privacy protection.",
+    status: "active",
+    shortDescription: "Privacy-preserving community scam patterns and impact stats (2+ distinct users).",
   },
   {
     label: "Scam Academy",

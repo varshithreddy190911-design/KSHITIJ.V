@@ -66,10 +66,12 @@ const CAPABILITIES = [
   {
     icon: ShieldAlert,
     title: "CrowdShield",
-    badge: "Planned · Phase 6",
-    status: "planned" as const,
+    badge: "Community · P6",
+    status: "active" as const,
+    to: "/crowdshield",
+    cta: "Explore CrowdShield",
     description:
-      "Community-reported scam numbers, links, and impersonation patterns with moderation, abuse prevention, and privacy protection.",
+      "Anonymized community scam patterns with a 2-distinct-user privacy threshold and opt-in impact feedback.",
   },
   {
     icon: BookOpen,
@@ -86,8 +88,8 @@ const ROADMAP = [
   { phase: "Phase 2", title: "Core Scanner & Scam DNA (Mock)", status: "Completed" },
   { phase: "Phase 3", title: "Accounts, Auth & History (RLS)", status: "Completed" },
   { phase: "Phase 4", title: "URL Intelligence (Zero-Fetch)", status: "Completed" },
-  { phase: "Phase 5", title: "Screenshot Scanner (Local OCR)", status: "Active" },
-  { phase: "Phase 6", title: "CrowdShield Community", status: "Planned" },
+  { phase: "Phase 5", title: "Screenshot Scanner (Local OCR)", status: "Completed" },
+  { phase: "Phase 6", title: "CrowdShield Community", status: "Active" },
   { phase: "Phase 7", title: "Multilingual & Scam Academy", status: "Planned" },
   { phase: "Phase 8", title: "Family Guardian & Alerts", status: "Planned" },
   { phase: "Phase 9", title: "Testing, Audit & Deployment", status: "Planned" },
@@ -372,8 +374,8 @@ export function LandingPage() {
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-8 sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <BrandLogo showTagline />
           <p className="text-xs text-slate-500">
-            PhishGuard v0.5.0 · Phase 5 (Mock Mode &amp; Local OCR). Does not guarantee any message
-            is safe — always verify through official channels.
+            PhishGuard v0.6.0 · Phase 6 (Mock Mode, Local OCR &amp; CrowdShield). Does not
+            guarantee any message is safe — always verify through official channels.
           </p>
         </div>
       </footer>

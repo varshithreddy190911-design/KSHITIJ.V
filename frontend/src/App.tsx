@@ -1,13 +1,11 @@
-import {
-  BookOpen,
-  ShieldAlert,
-} from "lucide-react";
+import { BookOpen } from "lucide-react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import { PlannedFeatureView } from "./components/features/PlannedFeatureView";
 import { AuthProvider } from "./context/AuthContext";
 import { AuthCallbackPage } from "./pages/AuthCallbackPage";
 import { AuthPage } from "./pages/AuthPage";
+import { CrowdShieldPage } from "./pages/CrowdShieldPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { LandingPage } from "./pages/LandingPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
@@ -22,11 +20,12 @@ export function AppRoutes() {
   return (
     <AuthProvider>
       <Routes>
-        {/* Public routes — scanner, URL checker, screenshot OCR & safety helplines remain open to everyone */}
+        {/* Public routes — scanner, URL checker, screenshot OCR, CrowdShield & safety helplines remain open to everyone */}
         <Route path="/" element={<LandingPage />} />
         <Route path="/scanner" element={<ScannerPage />} />
         <Route path="/url-checker" element={<UrlCheckerPage />} />
         <Route path="/screenshot" element={<ScreenshotScannerPage />} />
+        <Route path="/crowdshield" element={<CrowdShieldPage />} />
         <Route path="/settings" element={<SettingsPrivacyPage />} />
         <Route path="/login" element={<AuthPage mode="login" />} />
         <Route path="/signup" element={<AuthPage mode="signup" />} />
@@ -54,30 +53,6 @@ export function AppRoutes() {
           element={
             <ProtectedRoute>
               <ScanHistoryDetailPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/crowdshield"
-          element={
-            <ProtectedRoute>
-              <PlannedFeatureView
-                title="CrowdShield Community Intelligence"
-                subtitle="Shared, privacy-safe scam reporting to protect others."
-                phase={6}
-                icon={ShieldAlert}
-                description="Allow users to report suspicious phone numbers, fraudulent links, fake job offers, and impersonation attempts with community confidence indicators."
-                plannedCapabilities={[
-                  "Report suspicious numbers, domains, and scam templates",
-                  "Confidence levels based on corroborated reports and verification",
-                  "Searchable scam pattern alerts relevant to India and globally",
-                ]}
-                securityNotes={[
-                  "Moderation queue and abuse prevention to block false reports",
-                  "Strict privacy controls — never expose personal reporter information",
-                  "Input sanitization and rate limiting on submissions",
-                ]}
-              />
             </ProtectedRoute>
           }
         />

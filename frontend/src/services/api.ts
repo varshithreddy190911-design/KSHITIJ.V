@@ -40,7 +40,7 @@ async function extractErrorMessage(response: Response): Promise<string> {
   return `Request failed with HTTP ${response.status}.`;
 }
 
-async function requestJson<T>(
+export async function requestJson<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
@@ -98,6 +98,8 @@ export function scanScreenshot(
     consent: boolean;
     externalAiConsent: boolean;
     language: string;
+    communityConsent?: boolean;
+    accessToken?: string | null;
   },
   signal?: AbortSignal,
 ): Promise<ScreenshotScanResponse> {
@@ -106,10 +108,19 @@ export function scanScreenshot(
   formData.append("consent", String(params.consent));
   formData.append("external_ai_consent", String(params.externalAiConsent));
   formData.append("language", params.language);
+  if (params.communityConsent) {
+    formData.append("community_consent", "true");
+  }
+
+  const headers: Record<string, string> = {};
+  if (params.communityConsent && params.accessToken) {
+    headers.Authorization = `Bearer ${params.accessToken}`;
+  }
 
   return requestJson<ScreenshotScanResponse>("/api/v1/screenshot-scan", {
     method: "POST",
     body: formData,
+    headers,
     signal,
   });
 }

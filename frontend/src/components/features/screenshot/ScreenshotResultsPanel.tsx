@@ -1,7 +1,10 @@
-import { AlertTriangle, FileText, Info, ScanText } from "lucide-react";
+import { AlertTriangle, CheckCircle2, FileText, Info, ScanText } from "lucide-react";
+import { Link } from "react-router-dom";
 import type { ScreenshotScanResponse } from "../../../types/api";
 import { Badge } from "../../ui/Badge";
 import { Card } from "../../ui/Card";
+import { CommunityImpactPrompt } from "../crowdshield/CommunityImpactPrompt";
+import { CrowdShieldMatchCard } from "../crowdshield/CrowdShieldMatchCard";
 import { ScanResultsPanel } from "../scanner/ScanResultsPanel";
 
 interface ScreenshotResultsPanelProps {
@@ -15,13 +18,17 @@ function formatFileSize(bytes: number): string {
 }
 
 export function ScreenshotResultsPanel({ result }: ScreenshotResultsPanelProps) {
-  const { ocr, screenshot, analysis } = result;
+  const { ocr, screenshot, analysis, crowdshield_contribution: contribution } = result;
   const languageFallback =
     ocr.language_requested === "hi"
       ? ocr.language_used !== "hin"
       : ocr.language_requested === "te"
         ? ocr.language_used !== "tel"
         : false;
+  const feedbackClusterId =
+    contribution?.cluster_id ??
+    (analysis?.crowdshield?.status === "matched" ? analysis.crowdshield.cluster_id : null) ??
+    null;
 
   return (
     <section
@@ -91,9 +98,40 @@ export function ScreenshotResultsPanel({ result }: ScreenshotResultsPanelProps) 
         </p>
       </Card>
 
-      {/* 2. Reused Phase 2 Scam Analysis of OCR-Extracted Text */}
+      {/* 2. Optional private CrowdShield contribution confirmation (server-attested OCR provenance) */}
+      {contribution && (
+        <Card
+          className="border-emerald-500/35 bg-emerald-500/10 py-3.5"
+          data-testid="screenshot-crowdshield-contribution"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3 text-xs text-emerald-100 sm:text-sm">
+            <div className="flex items-start gap-2">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
+              <div>
+                <p className="font-semibold text-emerald-100">
+                  Anonymized OCR Pattern Shared with CrowdShield
+                </p>
+                <p className="mt-0.5 text-xs text-emerald-100/90">
+                  {contribution.note} ({contribution.total_reports} report
+                  {contribution.total_reports === 1 ? "" : "s"} · {contribution.distinct_users}{" "}
+                  distinct user{contribution.distinct_users === 1 ? "" : "s"}). No screenshot or raw
+                  text was stored.
+                </p>
+              </div>
+            </div>
+            <Link
+              to="/crowdshield"
+              className="shrink-0 text-xs font-semibold text-emerald-200 hover:text-white hover:underline"
+            >
+              Open CrowdShield
+            </Link>
+          </div>
+        </Card>
+      )}
+
+      {/* 3. Reused Phase 2 Scam Analysis of OCR-Extracted Text */}
       {analysis && (
-        <div className="space-y-3">
+        <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2 px-1">
             <Badge variant={result.external_ai_used ? "info" : "warning"}>
               Analysis Source: OCR-Extracted Text
@@ -103,6 +141,8 @@ export function ScreenshotResultsPanel({ result }: ScreenshotResultsPanelProps) 
             </Badge>
           </div>
           <ScanResultsPanel message={ocr.extracted_text} result={analysis} />
+          {analysis.crowdshield && <CrowdShieldMatchCard match={analysis.crowdshield} />}
+          {feedbackClusterId && <CommunityImpactPrompt clusterId={feedbackClusterId} />}
         </div>
       )}
     </section>

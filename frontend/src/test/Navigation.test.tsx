@@ -77,23 +77,38 @@ describe("Feature cards and navigation audit", () => {
     expect(screen.getByRole("button", { name: /Scan Screenshot/i })).toBeInTheDocument();
   });
 
-  it("keeps future Phase 6-7 capability cards non-clickable and clearly labeled as planned", () => {
+  it("clicking the CrowdShield capability card navigates to public CrowdShieldPage", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue({
+      ok: false,
+      status: 503,
+      json: async () => ({ detail: "CrowdShield is disabled." }),
+    } as Response);
+
+    renderAt("/");
+    const capabilitiesSection = document.getElementById("capabilities")!;
+    const crowdLink = within(capabilitiesSection).getByRole("link", {
+      name: /CrowdShield/i,
+    });
+    expect(crowdLink).toHaveAttribute("href", "/crowdshield");
+
+    fireEvent.click(crowdLink);
+    expect(
+      await screen.findByRole("heading", { name: /CrowdShield Community Intelligence/i }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps future Phase 7 capability card non-clickable and clearly labeled as planned", () => {
     renderAt("/");
     const capabilitiesSection = document.getElementById("capabilities")!;
 
-    for (const title of [
-      "CrowdShield",
-      "Scam Academy & Multilingual",
-    ]) {
-      expect(
-        within(capabilitiesSection).queryByRole("link", { name: new RegExp(title, "i") }),
-      ).not.toBeInTheDocument();
-      expect(within(capabilitiesSection).getByText(title)).toBeInTheDocument();
-    }
+    expect(
+      within(capabilitiesSection).queryByRole("link", { name: /Scam Academy & Multilingual/i }),
+    ).not.toBeInTheDocument();
+    expect(within(capabilitiesSection).getByText("Scam Academy & Multilingual")).toBeInTheDocument();
 
     expect(
       within(capabilitiesSection).getAllByText(/Planned — not yet implemented/i),
-    ).toHaveLength(2);
+    ).toHaveLength(1);
   });
 
   it("provides direct Scanner access from main navbar", async () => {

@@ -95,6 +95,7 @@ export interface ScanResponse {
   limitations: string[];
   prompt_injection_detected: boolean;
   disclaimer: string;
+  crowdshield?: CrowdShieldScanMatch | null;
 }
 
 export type UrlAnalysisMode = "heuristic_only" | "hybrid";
@@ -182,11 +183,132 @@ export interface OcrResult {
   warnings: string[];
 }
 
+export type CrowdShieldMatchStatus = "matched" | "no_match" | "unavailable";
+export type CrowdShieldMatchType = "new" | "exact" | "similar";
+export type CrowdShieldSourceType = "text_scan" | "screenshot_ocr";
+
+export interface ImpactMetric {
+  yes_count: number | null;
+  no_count: number | null;
+  answered_count: number | null;
+  percentage: number | null;
+  suppressed: boolean;
+}
+
+export interface CrowdShieldImpactStats {
+  warning_helpful: ImpactMetric;
+  helped_recognize_scam: ImpactMetric;
+  avoided_suspicious_action: ImpactMetric;
+}
+
+export interface CrowdShieldScanMatch {
+  status: CrowdShieldMatchStatus;
+  match_type?: "exact" | "similar" | null;
+  similarity_score?: number | null;
+  cluster_id?: string | null;
+  scam_category?: string | null;
+  risk_level?: RiskLevel | null;
+  tactic_names: string[];
+  total_reports?: number | null;
+  distinct_users?: number | null;
+  first_seen_at?: string | null;
+  last_seen_at?: string | null;
+  impact?: CrowdShieldImpactStats | null;
+  note?: string | null;
+}
+
+export interface CrowdShieldContributionResult {
+  cluster_id: string;
+  match_type: CrowdShieldMatchType;
+  report_recorded: boolean;
+  is_new_distinct_user: boolean;
+  source_type: CrowdShieldSourceType;
+  scam_category: string;
+  risk_level: RiskLevel;
+  tactic_names: string[];
+  total_reports: number;
+  distinct_users: number;
+  first_seen_at: string;
+  last_seen_at: string;
+  visible_publicly: boolean;
+  note: string;
+}
+
+export interface CrowdShieldContributeRequest {
+  message: string;
+  language?: string;
+  community_consent: boolean;
+  source_type: "text_scan";
+}
+
+export interface CrowdShieldFeedbackRequest {
+  cluster_id: string;
+  warning_helpful?: boolean | null;
+  helped_recognize_scam?: boolean | null;
+  avoided_suspicious_action?: boolean | null;
+}
+
+export interface CrowdShieldFeedbackResponse {
+  cluster_id: string;
+  warning_helpful: boolean | null;
+  helped_recognize_scam: boolean | null;
+  avoided_suspicious_action: boolean | null;
+  updated_at: string;
+}
+
+export interface CategoryStat {
+  category: string;
+  pattern_count: number;
+  report_count: number;
+}
+
+export interface TacticStat {
+  tactic: string;
+  pattern_count: number;
+}
+
+export interface CrowdShieldStatsResponse {
+  min_distinct_users_threshold: number;
+  active_patterns: number;
+  total_reports: number;
+  distinct_contributors: number;
+  top_categories: CategoryStat[];
+  top_tactics: TacticStat[];
+  impact: CrowdShieldImpactStats;
+}
+
+export interface CrowdShieldClusterSummary {
+  cluster_id: string;
+  scam_category: string;
+  risk_level: RiskLevel;
+  tactic_names: string[];
+  total_reports: number;
+  distinct_users: number;
+  first_seen_at: string;
+  last_seen_at: string;
+  impact: CrowdShieldImpactStats;
+}
+
+export interface CrowdShieldClusterListResponse {
+  min_distinct_users_threshold: number;
+  limit: number;
+  offset: number;
+  items: CrowdShieldClusterSummary[];
+}
+
+export interface CrowdShieldDeleteContributionsResponse {
+  reports_deleted: number;
+  feedback_deleted: number;
+  clusters_affected: number;
+  clusters_removed: number;
+}
+
 export interface ScreenshotScanResponse {
   analysis_source: "ocr_extracted_text";
   external_ai_used: boolean;
   screenshot: ScreenshotMetadata;
   ocr: OcrResult;
   analysis: ScanResponse | null;
+  crowdshield_contribution?: CrowdShieldContributionResult | null;
   retention_notice: string;
 }

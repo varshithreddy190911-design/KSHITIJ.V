@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { CrowdShieldMatchCard } from "../components/features/crowdshield/CrowdShieldMatchCard";
+import { CommunityImpactPrompt } from "../components/features/crowdshield/CommunityImpactPrompt";
 import { ScanResultsPanel } from "../components/features/scanner/ScanResultsPanel";
 import { AppShell } from "../components/layout/AppShell";
 import { Badge } from "../components/ui/Badge";
@@ -18,8 +20,13 @@ import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
 import { useAuth } from "../context/AuthContext";
 import { ApiError, scanMessage } from "../services/api";
+import { contributeTextScan } from "../services/crowdshield";
 import { saveScanToHistory } from "../services/scanHistory";
-import type { MessageType, ScanResponse } from "../types/api";
+import type {
+  CrowdShieldContributionResult,
+  MessageType,
+  ScanResponse,
+} from "../types/api";
 
 const MAX_LENGTH = 10_000;
 
@@ -58,13 +65,20 @@ type SaveState =
   | { status: "saved"; id: string }
   | { status: "error"; message: string };
 
+type ContributeState =
+  | { status: "idle" }
+  | { status: "submitting" }
+  | { status: "contributed"; data: CrowdShieldContributionResult }
+  | { status: "error"; message: string };
+
 export function ScannerPage() {
-  const { user } = useAuth();
+  const { user, session } = useAuth();
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState<MessageType>("auto");
   const [language, setLanguage] = useState("en");
   const [consent, setConsent] = useState(false);
   const [saveToHistory, setSaveToHistory] = useState(false);
+  const [communityConsent, setCommunityConsent] = useState(false);
 
   const [isLoading, setIsLoading] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -76,6 +90,7 @@ export function ScannerPage() {
     data: ScanResponse;
   } | null>(null);
   const [saveState, setSaveState] = useState<SaveState>({ status: "idle" });
+  const [contributeState, setContributeState] = useState<ContributeState>({ status: "idle" });
 
   const location = useLocation();
   const resultsRef = useRef<HTMLDivElement | null>(null);
@@ -118,10 +133,36 @@ export function ScannerPage() {
     }
   }
 
+  async function submitCommunityContribution(scanText: string, scanLanguage: string) {
+    if (!user || !session?.access_token || !communityConsent) return;
+    setContributeState({ status: "submitting" });
+    try {
+      const res = await contributeTextScan(
+        {
+          message: scanText,
+          language: scanLanguage,
+          community_consent: true,
+          source_type: "text_scan",
+        },
+        session.access_token,
+      );
+      setContributeState({ status: "contributed", data: res });
+    } catch (err) {
+      setContributeState({
+        status: "error",
+        message:
+          err instanceof ApiError
+            ? err.message
+            : "Scan succeeded, but CrowdShield contribution could not be recorded.",
+      });
+    }
+  }
+
   async function runScan() {
     setApiError(null);
     setValidationError(null);
     setSaveState({ status: "idle" });
+    setContributeState({ status: "idle" });
 
     const trimmed = message.trim();
     if (!trimmed) {
@@ -150,6 +191,9 @@ export function ScannerPage() {
       setResult({ text: trimmed, messageType, language, data });
       if (user && consent && saveToHistory) {
         void persistScan(trimmed, messageType, language, data);
+      }
+      if (user && session?.access_token && consent && communityConsent) {
+        void submitCommunityContribution(trimmed, language);
       }
       setTimeout(() => {
         resultsRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
@@ -358,30 +402,55 @@ export function ScannerPage() {
                 </label>
 
                 {user ? (
-                  <label
-                    htmlFor="scan-save-history-checkbox"
-                    className="flex cursor-pointer items-start gap-3 rounded-xl border border-blue-500/15 bg-navy-950/50 p-3 text-xs leading-relaxed text-slate-300 transition-colors hover:border-blue-400/30"
-                  >
-                    <input
-                      id="scan-save-history-checkbox"
-                      type="checkbox"
-                      checked={saveToHistory}
-                      onChange={(e) => setSaveToHistory(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-500 accent-sky-500"
-                    />
-                    <span>
-                      <strong className="text-sky-200">Save to my private Scan History</strong>{" "}
-                      (optional). Only your account can view or delete saved records via Row Level
-                      Security.
-                    </span>
-                  </label>
+                  <>
+                    <label
+                      htmlFor="scan-save-history-checkbox"
+                      className="flex cursor-pointer items-start gap-3 rounded-xl border border-blue-500/15 bg-navy-950/50 p-3 text-xs leading-relaxed text-slate-300 transition-colors hover:border-blue-400/30"
+                    >
+                      <input
+                        id="scan-save-history-checkbox"
+                        type="checkbox"
+                        checked={saveToHistory}
+                        onChange={(e) => setSaveToHistory(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-500 accent-sky-500"
+                      />
+                      <span>
+                        <strong className="text-sky-200">Save to my private Scan History</strong>{" "}
+                        (optional). Only your account can view or delete saved records via Row Level
+                        Security.
+                      </span>
+                    </label>
+
+                    <label
+                      htmlFor="scan-community-consent-checkbox"
+                      className="flex cursor-pointer items-start gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 text-xs leading-relaxed text-slate-300 transition-colors hover:border-emerald-400/35"
+                    >
+                      <input
+                        id="scan-community-consent-checkbox"
+                        type="checkbox"
+                        checked={communityConsent}
+                        onChange={(e) => setCommunityConsent(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-500 accent-emerald-500"
+                      />
+                      <span>
+                        <strong className="text-emerald-200">
+                          Optional — contribute anonymized pattern to CrowdShield
+                        </strong>
+                        . Your raw message and identity are{" "}
+                        <strong className="text-white">never stored or shown publicly</strong>; only
+                        privacy-preserving keyed signatures are retained. Patterns become public
+                        only after 2+ distinct users report them.
+                      </span>
+                    </label>
+                  </>
                 ) : (
                   <p className="px-1 text-xs text-slate-400">
                     Not saved — stateless mode.{" "}
                     <Link to="/login" className="font-semibold text-sky-400 hover:underline">
                       Sign in
                     </Link>{" "}
-                    to optionally save scans to your private history.
+                    to optionally save scans to your private history or contribute anonymized
+                    patterns to CrowdShield.
                   </p>
                 )}
               </div>
@@ -500,6 +569,86 @@ export function ScannerPage() {
             )}
 
             <ScanResultsPanel message={result.text} result={result.data} />
+
+            {contributeState.status === "submitting" && (
+              <Card className="border-emerald-500/30 bg-emerald-500/10 py-3.5">
+                <div className="flex items-center gap-2.5 text-xs text-emerald-100 sm:text-sm">
+                  <Loader2 className="h-4 w-4 animate-spin text-emerald-300" aria-hidden="true" />
+                  Contributing anonymized pattern signatures to CrowdShield…
+                </div>
+              </Card>
+            )}
+
+            {contributeState.status === "contributed" && (
+              <Card
+                className="border-emerald-500/35 bg-emerald-500/10 py-3.5"
+                data-testid="scanner-crowdshield-contribution"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3 text-xs text-emerald-100 sm:text-sm">
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2
+                      className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <p className="font-semibold text-emerald-100">
+                        Anonymized Pattern Shared with CrowdShield
+                      </p>
+                      <p className="mt-0.5 text-xs text-emerald-100/90">
+                        {contributeState.data.note} ({contributeState.data.total_reports} report
+                        {contributeState.data.total_reports === 1 ? "" : "s"} ·{" "}
+                        {contributeState.data.distinct_users} distinct user
+                        {contributeState.data.distinct_users === 1 ? "" : "s"}). Raw message text
+                        was not stored.
+                      </p>
+                    </div>
+                  </div>
+                  <Link
+                    to="/crowdshield"
+                    className="shrink-0 text-xs font-semibold text-emerald-200 hover:text-white hover:underline"
+                  >
+                    Open CrowdShield
+                  </Link>
+                </div>
+              </Card>
+            )}
+
+            {contributeState.status === "error" && (
+              <Card className="border-amber-500/35 bg-amber-500/10 py-3.5" role="alert">
+                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                  <div className="flex items-start gap-2.5 text-xs text-amber-100 sm:text-sm">
+                    <AlertCircle
+                      className="mt-0.5 h-4 w-4 shrink-0 text-amber-300"
+                      aria-hidden="true"
+                    />
+                    <span>{contributeState.message}</span>
+                  </div>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => void submitCommunityContribution(result.text, result.language)}
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Retry Share
+                  </Button>
+                </div>
+              </Card>
+            )}
+
+            {result.data.crowdshield && <CrowdShieldMatchCard match={result.data.crowdshield} />}
+
+            {(() => {
+              const feedbackClusterId =
+                (contributeState.status === "contributed"
+                  ? contributeState.data.cluster_id
+                  : null) ??
+                (result.data.crowdshield?.status === "matched"
+                  ? result.data.crowdshield.cluster_id
+                  : null);
+              return feedbackClusterId ? (
+                <CommunityImpactPrompt clusterId={feedbackClusterId} />
+              ) : null;
+            })()}
           </div>
         )}
 

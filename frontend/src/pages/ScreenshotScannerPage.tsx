@@ -39,7 +39,7 @@ type SaveState =
   | { status: "error"; message: string };
 
 export function ScreenshotScannerPage() {
-  const { user } = useAuth();
+  const { user, session } = useAuth();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -48,6 +48,7 @@ export function ScreenshotScannerPage() {
   const [consent, setConsent] = useState(false);
   const [externalAiConsent, setExternalAiConsent] = useState(false);
   const [saveToHistory, setSaveToHistory] = useState(false);
+  const [communityConsent, setCommunityConsent] = useState(false);
 
   const [isLoading, setIsLoading] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -173,11 +174,14 @@ export function ScreenshotScannerPage() {
 
     setIsLoading(true);
     try {
+      const shareInline = Boolean(user && session?.access_token && communityConsent);
       const data = await scanScreenshot({
         file: selectedFile,
         consent: true,
         externalAiConsent,
         language,
+        communityConsent: shareInline,
+        accessToken: shareInline ? session?.access_token : null,
       });
       setResult(data);
       if (user && consent && saveToHistory && data.analysis && data.ocr.ocr_succeeded) {
@@ -393,34 +397,61 @@ export function ScreenshotScannerPage() {
                   </span>
                 </label>
 
-                {/* 3. Separate optional Scan History save consent (authenticated users only) */}
+                {/* 3. Separate optional Scan History & CrowdShield consents (authenticated users only) */}
                 {user ? (
-                  <label
-                    htmlFor="screenshot-save-history-checkbox"
-                    className="flex cursor-pointer items-start gap-3 rounded-xl border border-blue-500/15 bg-navy-950/50 p-3 text-xs leading-relaxed text-slate-300 transition-colors hover:border-blue-400/30"
-                  >
-                    <input
-                      id="screenshot-save-history-checkbox"
-                      type="checkbox"
-                      checked={saveToHistory}
-                      onChange={(e) => setSaveToHistory(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-500 accent-sky-500"
-                    />
-                    <span>
-                      <strong className="text-sky-200">
-                        Optional — save extracted text &amp; analysis to my private Scan History
-                      </strong>
-                      . Stores only the OCR text and risk report under your account (RLS-protected).{" "}
-                      <strong className="text-white">The original screenshot is never stored.</strong>
-                    </span>
-                  </label>
+                  <>
+                    <label
+                      htmlFor="screenshot-save-history-checkbox"
+                      className="flex cursor-pointer items-start gap-3 rounded-xl border border-blue-500/15 bg-navy-950/50 p-3 text-xs leading-relaxed text-slate-300 transition-colors hover:border-blue-400/30"
+                    >
+                      <input
+                        id="screenshot-save-history-checkbox"
+                        type="checkbox"
+                        checked={saveToHistory}
+                        onChange={(e) => setSaveToHistory(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-500 accent-sky-500"
+                      />
+                      <span>
+                        <strong className="text-sky-200">
+                          Optional — save extracted text &amp; analysis to my private Scan History
+                        </strong>
+                        . Stores only the OCR text and risk report under your account (RLS-protected).{" "}
+                        <strong className="text-white">
+                          The original screenshot is never stored.
+                        </strong>
+                      </span>
+                    </label>
+
+                    <label
+                      htmlFor="screenshot-community-consent-checkbox"
+                      className="flex cursor-pointer items-start gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 text-xs leading-relaxed text-slate-300 transition-colors hover:border-emerald-400/35"
+                    >
+                      <input
+                        id="screenshot-community-consent-checkbox"
+                        type="checkbox"
+                        checked={communityConsent}
+                        onChange={(e) => setCommunityConsent(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-500 accent-emerald-500"
+                      />
+                      <span>
+                        <strong className="text-emerald-200">
+                          Optional — contribute anonymized OCR pattern to CrowdShield
+                        </strong>
+                        . OCR text is processed temporarily in backend memory during this request;{" "}
+                        <strong className="text-white">screenshots are never persisted</strong>, and
+                        only privacy-preserving keyed signatures are retained. Patterns appear
+                        publicly only after 2+ distinct users report them.
+                      </span>
+                    </label>
+                  </>
                 ) : (
                   <p className="px-1 text-xs text-slate-400">
                     Nothing is saved — stateless mode.{" "}
                     <Link to="/login" className="font-semibold text-sky-400 hover:underline">
                       Sign in
                     </Link>{" "}
-                    to optionally save extracted text results to your private history.
+                    to optionally save extracted text results to your private history or contribute
+                    anonymized OCR patterns to CrowdShield.
                   </p>
                 )}
               </div>
