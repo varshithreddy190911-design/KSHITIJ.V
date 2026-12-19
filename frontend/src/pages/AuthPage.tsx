@@ -141,11 +141,11 @@ export function AuthPage({ mode }: AuthPageProps) {
           </Badge>
         </div>
 
-        <Card className="border-blue-400/25 bg-navy-900/95 shadow-2xl shadow-blue-950/60">
+        <Card className="border-slate-800 bg-navy-900 shadow-2xl shadow-black/50">
           {!isConfigured && (
             <div
               role="alert"
-              className="mb-4 flex items-start gap-2.5 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-100"
+              className="mb-4 flex items-start gap-2.5 rounded-lg border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-100"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
               <span>
@@ -159,8 +159,8 @@ export function AuthPage({ mode }: AuthPageProps) {
 
           {pendingVerificationEmail && isSignUp ? (
             <div className="space-y-4 text-center" data-testid="verification-pending">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-sky-400/30 bg-sky-500/15 text-sky-300">
-                <MailCheck className="h-6 w-6" aria-hidden="true" />
+              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-lg border border-teal-400/30 bg-teal-500/15 text-teal-300">
+                <MailCheck className="h-5 w-5" aria-hidden="true" />
               </div>
               <h1 className="text-xl font-bold text-white">Verify your email</h1>
               <p className="text-sm leading-relaxed text-slate-300">
@@ -172,7 +172,7 @@ export function AuthPage({ mode }: AuthPageProps) {
               {error && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 p-3 text-left text-xs text-rose-100"
+                  className="flex items-start gap-2 rounded-lg border border-rose-500/35 bg-rose-500/10 p-3 text-left text-xs text-rose-100"
                 >
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" aria-hidden="true" />
                   <span>{error}</span>
@@ -180,7 +180,7 @@ export function AuthPage({ mode }: AuthPageProps) {
               )}
 
               {resendMessage && (
-                <div className="flex items-start gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-3 text-left text-xs text-emerald-100">
+                <div className="flex items-start gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/10 p-3 text-left text-xs text-emerald-100">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
                   <span>{resendMessage}</span>
                 </div>
@@ -203,7 +203,7 @@ export function AuthPage({ mode }: AuthPageProps) {
                 </Button>
                 <Link
                   to="/login"
-                  className="text-xs font-semibold text-sky-400 hover:text-sky-300"
+                  className="text-xs font-semibold text-teal-400 hover:text-teal-300"
                 >
                   Return to Sign In
                 </Link>
@@ -238,7 +238,7 @@ export function AuthPage({ mode }: AuthPageProps) {
                       if (error) setError(null);
                     }}
                     placeholder="you@example.com"
-                    className="mt-1.5 w-full rounded-xl border border-blue-500/25 bg-navy-950 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30"
+                    className="mt-1.5 w-full rounded-lg border border-slate-700 bg-navy-950 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-500/30"
                   />
                 </div>
 
@@ -261,7 +261,7 @@ export function AuthPage({ mode }: AuthPageProps) {
                         if (error) setError(null);
                       }}
                       placeholder={isSignUp ? "At least 8 characters" : "Enter your password"}
-                      className="w-full rounded-xl border border-blue-500/25 bg-navy-950 px-3.5 py-2.5 pr-10 text-sm text-white placeholder:text-slate-500 focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30"
+                      className="w-full rounded-lg border border-slate-700 bg-navy-950 px-3.5 py-2.5 pr-10 text-sm text-white placeholder:text-slate-500 focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-500/30"
                     />
                     <button
                       type="button"
@@ -297,7 +297,7 @@ export function AuthPage({ mode }: AuthPageProps) {
                         if (error) setError(null);
                       }}
                       placeholder="Re-enter your password"
-                      className="mt-1.5 w-full rounded-xl border border-blue-500/25 bg-navy-950 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30"
+                      className="mt-1.5 w-full rounded-lg border border-slate-700 bg-navy-950 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-500/30"
                     />
                   </div>
                 )}
@@ -305,7 +305,7 @@ export function AuthPage({ mode }: AuthPageProps) {
                 {error && (
                   <div
                     role="alert"
-                    className="flex flex-col gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 p-3 text-xs text-rose-100"
+                    className="flex flex-col gap-2 rounded-lg border border-rose-500/35 bg-rose-500/10 p-3 text-xs text-rose-100"
                   >
                     <div className="flex items-start gap-2">
                       <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" aria-hidden="true" />
@@ -316,7 +316,7 @@ export function AuthPage({ mode }: AuthPageProps) {
                         type="button"
                         onClick={() => void handleResendVerification()}
                         disabled={resending}
-                        className="self-start text-xs font-semibold text-sky-300 hover:underline disabled:opacity-60"
+                        className="self-start text-xs font-semibold text-teal-300 hover:underline disabled:opacity-60"
                       >
                         {resending ? "Sending verification email…" : "Resend verification email"}
                       </button>
@@ -325,7 +325,7 @@ export function AuthPage({ mode }: AuthPageProps) {
                 )}
 
                 {resendMessage && (
-                  <div className="flex items-start gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-3 text-xs text-emerald-100">
+                  <div className="flex items-start gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/10 p-3 text-xs text-emerald-100">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
                     <span>{resendMessage}</span>
                   </div>
@@ -355,7 +355,7 @@ export function AuthPage({ mode }: AuthPageProps) {
                 <Link
                   to={isSignUp ? "/login" : "/signup"}
                   state={location.state}
-                  className="font-semibold text-sky-400 hover:text-sky-300"
+                  className="font-semibold text-teal-400 hover:text-teal-300"
                 >
                   {isSignUp ? "Sign In" : "Create Account"}
                 </Link>
@@ -369,7 +369,7 @@ export function AuthPage({ mode }: AuthPageProps) {
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Home
           </Link>
-          <Link to="/scanner" className="hover:text-sky-300">
+          <Link to="/scanner" className="hover:text-teal-300">
             Use Scanner without account
           </Link>
         </div>

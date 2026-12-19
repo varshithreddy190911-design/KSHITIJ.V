@@ -22,16 +22,17 @@ import type {
 import { Badge } from "../../ui/Badge";
 import { Card } from "../../ui/Card";
 import { RiskBadge } from "../../ui/RiskBadge";
+import { RiskGauge } from "../../ui/RiskGauge";
 
 interface UrlResultsPanelProps {
   result: UrlCheckResponse;
 }
 
-const scoreBarColor: Record<RiskLevel, string> = {
-  LOW: "bg-sky-400",
-  MEDIUM: "bg-amber-400",
-  HIGH: "bg-rose-500",
-  INCONCLUSIVE: "bg-slate-400",
+const topBorderAccent: Record<RiskLevel, string> = {
+  LOW: "border-t-2 border-t-teal-400",
+  MEDIUM: "border-t-2 border-t-amber-400",
+  HIGH: "border-t-2 border-t-rose-500",
+  INCONCLUSIVE: "border-t-2 border-t-slate-500",
 };
 
 const severityBadgeVariant: Record<SeverityLevel, "info" | "warning" | "danger"> = {
@@ -72,12 +73,12 @@ export function UrlResultsPanel({ result }: UrlResultsPanelProps) {
   return (
     <section
       aria-label="URL intelligence results"
-      className="space-y-5"
+      className="pg-reveal space-y-4"
       data-testid="url-results-panel"
     >
-      {/* Top summary & risk score card */}
-      <Card className="border-blue-400/30 bg-gradient-to-br from-navy-900 to-navy-850">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-blue-500/15 pb-3.5">
+      {/* Top summary & risk gauge card */}
+      <Card className={`border-slate-800 bg-navy-900 ${topBorderAccent[result.risk_level]}`}>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant={isHybrid ? "info" : "warning"}>
               {isHybrid ? "HYBRID ANALYSIS" : "HEURISTIC ONLY"}
@@ -88,52 +89,32 @@ export function UrlResultsPanel({ result }: UrlResultsPanelProps) {
         </div>
 
         <div className="mt-5 grid gap-6 md:grid-cols-12 md:items-center">
-          <div className="md:col-span-5">
-            <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
-              Heuristic Risk Score
-            </p>
-            <div className="mt-1 flex flex-wrap items-baseline gap-3">
-              <span className="text-4xl font-extrabold tracking-tight text-white">
-                {result.risk_score}
-              </span>
-              <span className="text-sm text-slate-400">/ 100</span>
+          <div className="flex flex-col items-center justify-center rounded-lg border border-slate-800/80 bg-navy-950 px-4 py-4 md:col-span-4">
+            <RiskGauge
+              score={result.risk_score}
+              level={result.risk_level}
+              ariaLabel="URL heuristic risk score out of 100"
+            />
+            <div className="mt-2.5">
               <RiskBadge level={result.risk_level} label={result.risk_label} />
             </div>
-
-            <div
-              className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-navy-950"
-              role="progressbar"
-              aria-valuenow={result.risk_score}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label="URL heuristic risk score out of 100"
-            >
-              <div
-                className={`h-full rounded-full transition-all duration-500 ${scoreBarColor[result.risk_level]}`}
-                style={{ width: `${result.risk_score}%` }}
-              />
-            </div>
-            <p className="mt-2 text-[11px] text-slate-400">
-              Structural score — <span className="font-semibold text-slate-300">NOT</span> a
-              probability and never guarantees a URL is safe.
-            </p>
           </div>
 
-          <div className="space-y-3 md:col-span-7">
-            <p className="text-sm font-medium leading-relaxed text-slate-100 sm:text-base">
+          <div className="space-y-3.5 md:col-span-8">
+            <p className="text-base font-medium leading-relaxed text-white sm:text-lg">
               {result.summary}
             </p>
 
             {/* Defanged, strictly non-clickable URL display */}
-            <div className="rounded-xl border border-blue-500/20 bg-navy-950/90 p-3">
+            <div className="rounded-lg border border-slate-800 bg-navy-950 p-3.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-slate-500">
                   Defanged URL (non-clickable)
                 </span>
                 <button
                   type="button"
                   onClick={() => void handleCopyDefanged()}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-700 px-2 py-0.5 text-[11px] font-medium text-slate-300 hover:border-sky-400/40 hover:text-white"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-700 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-300 hover:border-teal-500/50 hover:text-white"
                 >
                   {copied ? (
                     <>
@@ -148,18 +129,23 @@ export function UrlResultsPanel({ result }: UrlResultsPanelProps) {
                   )}
                 </button>
               </div>
-              <p className="mt-1.5 break-all font-mono text-xs text-sky-200 sm:text-sm">
+              <p className="mt-1.5 break-all font-mono text-xs text-teal-300 sm:text-sm">
                 {result.defanged_url}
               </p>
             </div>
+
+            <p className="text-[11px] text-slate-400">
+              Structural score — <span className="font-semibold text-slate-200">NOT</span> a
+              probability and never guarantees a URL is safe.
+            </p>
           </div>
         </div>
       </Card>
 
       {/* Parsed URL Anatomy */}
       <Card>
-        <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-sky-300">
-          <Globe className="h-4 w-4" aria-hidden="true" />
+        <h3 className="flex items-center gap-2 border-b border-slate-800/80 pb-3 text-xs font-semibold uppercase tracking-widest text-white sm:text-sm">
+          <Globe className="h-4 w-4 text-teal-400" aria-hidden="true" />
           URL Anatomy &amp; Security Signals
         </h3>
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -208,22 +194,22 @@ export function UrlResultsPanel({ result }: UrlResultsPanelProps) {
 
       {/* Structural Heuristic Indicators */}
       <Card>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-sky-300">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+          <h3 className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-teal-300">
             <ShieldAlert className="h-4 w-4" aria-hidden="true" />
             Heuristic Structural Indicators
           </h3>
-          <span className="text-xs text-slate-400">
+          <span className="font-mono text-xs text-slate-400">
             {result.indicators.length} indicator{result.indicators.length === 1 ? "" : "s"} found
           </span>
         </div>
 
         {result.indicators.length > 0 ? (
-          <ul className="mt-4 space-y-3">
+          <ul className="mt-4 space-y-2.5">
             {result.indicators.map((ind) => (
               <li
                 key={ind.id}
-                className="rounded-xl border border-blue-500/15 bg-navy-950/75 p-4"
+                className="rounded-lg border border-slate-800 bg-navy-950 p-3.5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h4 className="text-sm font-semibold text-white">{ind.title}</h4>
@@ -248,20 +234,20 @@ export function UrlResultsPanel({ result }: UrlResultsPanelProps) {
 
       {/* Separate External Threat Intelligence Section */}
       <Card data-testid="external-threat-intel">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-sky-300">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+          <h3 className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-teal-300">
             <ShieldOff className="h-4 w-4" aria-hidden="true" />
             External Threat Intelligence (Separate from Heuristics)
           </h3>
           <Badge variant="neutral">Backend-Only Integrations</Badge>
         </div>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div className="mt-4 grid gap-3 md:grid-cols-2">
           {result.threat_intelligence.map((item) => {
             const meta = threatStatusMeta[item.status];
             return (
               <div
                 key={item.provider}
-                className="rounded-xl border border-blue-500/15 bg-navy-950/75 p-4"
+                className="rounded-lg border border-slate-800 bg-navy-950 p-3.5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h4 className="text-sm font-semibold text-white">{item.display_name}</h4>
@@ -284,9 +270,9 @@ export function UrlResultsPanel({ result }: UrlResultsPanelProps) {
       </Card>
 
       {/* Recommended Actions & Limitations */}
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2">
         <Card>
-          <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-emerald-300">
+          <h3 className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-emerald-300">
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
             Safe Next Steps
           </h3>
@@ -299,7 +285,7 @@ export function UrlResultsPanel({ result }: UrlResultsPanelProps) {
             ))}
           </ul>
 
-          <div className="mt-5 flex flex-wrap gap-3 border-t border-blue-500/15 pt-4">
+          <div className="mt-4 flex flex-wrap gap-2.5 border-t border-slate-800 pt-3.5">
             <a
               href="https://cybercrime.gov.in/"
               target="_blank"
@@ -319,8 +305,8 @@ export function UrlResultsPanel({ result }: UrlResultsPanelProps) {
           </div>
         </Card>
 
-        <Card className="border-slate-700/50 bg-navy-900/60">
-          <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-amber-300">
+        <Card className="border-slate-800 bg-navy-900">
+          <h3 className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-amber-300">
             <Info className="h-4 w-4" aria-hidden="true" />
             Limitations &amp; Uncertainty
           </h3>
@@ -332,7 +318,7 @@ export function UrlResultsPanel({ result }: UrlResultsPanelProps) {
               </li>
             ))}
           </ul>
-          <p className="mt-4 border-t border-slate-700/50 pt-3 text-xs font-medium text-slate-300">
+          <p className="mt-4 border-t border-slate-800 pt-3 text-xs font-medium text-slate-300">
             {result.disclaimer}
           </p>
         </Card>
@@ -364,8 +350,8 @@ function AnatomyTile({
           : "text-slate-100";
 
   return (
-    <div className="rounded-xl border border-blue-500/10 bg-navy-950/75 p-3">
-      <p className="text-[11px] text-slate-400">{label}</p>
+    <div className="rounded-lg border border-slate-800 bg-navy-950 p-3">
+      <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">{label}</p>
       <p
         className={`mt-1 flex items-center gap-1.5 break-all text-xs font-semibold sm:text-sm ${toneClass} ${mono ? "font-mono" : ""}`}
       >

@@ -91,11 +91,11 @@ export function ScanHistoryDetailPage() {
       title="Saved Scan Result"
       subtitle="Historical analysis retrieved privately for your account."
     >
-      <div className="space-y-5">
+      <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             to="/history"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-sky-400 hover:text-sky-300"
+            className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-teal-400 hover:text-teal-300 sm:text-sm"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back to Scan History
@@ -145,13 +145,13 @@ export function ScanHistoryDetailPage() {
 
         {loading && (
           <Card className="flex flex-col items-center justify-center py-12 text-center" role="status">
-            <Loader2 className="h-7 w-7 animate-spin text-sky-400" aria-hidden="true" />
-            <p className="mt-3 text-sm text-slate-300">Loading saved scan…</p>
+            <Loader2 className="h-6 w-6 animate-spin text-teal-400" aria-hidden="true" />
+            <p className="mt-3 font-mono text-xs text-slate-400">Loading saved scan…</p>
           </Card>
         )}
 
         {!loading && error && (
-          <Card className="border-rose-500/35 bg-rose-500/5">
+          <Card className="border-rose-500/35 bg-rose-500/10">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div className="flex items-start gap-3">
                 <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-300" aria-hidden="true" />
@@ -170,20 +170,20 @@ export function ScanHistoryDetailPage() {
 
         {!loading && !error && !record && (
           <Card className="py-12 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-600/40 bg-navy-850 text-slate-300">
-              <ShieldQuestion className="h-6 w-6" aria-hidden="true" />
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-lg border border-slate-700 bg-navy-950 text-slate-300">
+              <ShieldQuestion className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h2 className="mt-4 text-lg font-bold text-white">
+            <h2 className="mt-4 text-base font-bold text-white">
               Scan record not found or you do not have access
             </h2>
-            <p className="mx-auto mt-2 max-w-md text-sm text-slate-400">
+            <p className="mx-auto mt-1.5 max-w-md text-xs text-slate-400 sm:text-sm">
               This record may have been deleted, or it belongs to a different account and is
               protected by Row Level Security.
             </p>
-            <div className="mt-6">
+            <div className="mt-5">
               <Link
                 to="/history"
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-5 py-2.5 text-sm font-semibold text-white"
+                className="inline-flex items-center gap-2 rounded-lg border border-teal-400/60 bg-teal-500 px-4 py-2 text-xs font-semibold text-slate-950 transition-colors hover:bg-teal-400 sm:text-sm"
               >
                 Return to Scan History
               </Link>
@@ -193,9 +193,9 @@ export function ScanHistoryDetailPage() {
 
         {!loading && !error && record && (
           <div className="space-y-4">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+            <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-slate-400">
               <span className="inline-flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+                <Clock className="h-3.5 w-3.5 text-teal-400" aria-hidden="true" />
                 Saved {formatTimestamp(record.created_at)}
               </span>
               <Badge variant="neutral">{record.message_type.replace(/_/g, " ")}</Badge>

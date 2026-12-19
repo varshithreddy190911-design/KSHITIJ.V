@@ -5,7 +5,6 @@ import { fetchHealth } from "../../services/api";
 import type { HealthResponse } from "../../types/api";
 import { Badge } from "../ui/Badge";
 import { Button } from "../ui/Button";
-import { Card } from "../ui/Card";
 import { StatusDot } from "../ui/StatusDot";
 
 type ConnectionState =
@@ -36,44 +35,42 @@ export function ApiStatusBanner() {
   }, [checkHealth]);
 
   return (
-    <Card className="border-blue-500/25">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-500/25 bg-navy-850 text-sky-400">
-            <Server className="h-5 w-5" aria-hidden="true" />
+    <div className="overflow-hidden rounded-lg border border-slate-800 bg-navy-900">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
+        <div className="flex flex-wrap items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2">
+            <Server className="h-3.5 w-3.5 shrink-0 text-teal-400" aria-hidden="true" />
+            <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-200">
+              Backend API Health
+            </h2>
           </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-sm font-semibold text-white sm:text-base">
-                Backend API Health
-              </h2>
-              {state.status === "loading" && (
-                <Badge variant="neutral">
-                  <StatusDot tone="idle" pulse />
-                  Checking…
-                </Badge>
-              )}
-              {state.status === "online" && (
-                <Badge variant="success">
-                  <StatusDot tone="ok" pulse />
-                  Connected
-                </Badge>
-              )}
-              {state.status === "offline" && (
-                <Badge variant="warning">
-                  <StatusDot tone="warn" />
-                  Backend Offline
-                </Badge>
-              )}
-            </div>
-            <p className="mt-1 text-xs text-slate-400 sm:text-sm">
-              {state.status === "loading" && `Contacting ${env.apiBaseUrl}/api/v1/health…`}
-              {state.status === "online" &&
-                `${state.data.service} v${state.data.version} · ${state.data.phase} (${state.data.environment})`}
-              {state.status === "offline" &&
-                `Start the FastAPI server to enable live health checks (${env.apiBaseUrl}/api/v1/health). Detail: ${state.message}`}
-            </p>
-          </div>
+
+          {state.status === "loading" && (
+            <Badge variant="neutral">
+              <StatusDot tone="idle" pulse />
+              Checking…
+            </Badge>
+          )}
+          {state.status === "online" && (
+            <Badge variant="success">
+              <StatusDot tone="ok" pulse />
+              Connected
+            </Badge>
+          )}
+          {state.status === "offline" && (
+            <Badge variant="warning">
+              <StatusDot tone="warn" />
+              Backend Offline
+            </Badge>
+          )}
+
+          <span className="truncate font-mono text-[11px] text-slate-500">
+            {state.status === "loading" && `${env.apiBaseUrl}/api/v1/health`}
+            {state.status === "online" &&
+              `${state.data.service} v${state.data.version} · ${state.data.environment}`}
+            {state.status === "offline" &&
+              `Unreachable (${env.apiBaseUrl}) — ${state.message}`}
+          </span>
         </div>
 
         <Button
@@ -81,9 +78,10 @@ export function ApiStatusBanner() {
           size="sm"
           onClick={() => void checkHealth()}
           disabled={state.status === "loading"}
+          className="h-7 px-2.5 text-[11px]"
         >
           <RefreshCw
-            className={`h-3.5 w-3.5 ${state.status === "loading" ? "animate-spin" : ""}`}
+            className={`h-3 w-3 ${state.status === "loading" ? "animate-spin" : ""}`}
             aria-hidden="true"
           />
           Re-check
@@ -91,9 +89,9 @@ export function ApiStatusBanner() {
       </div>
 
       {state.status === "online" && (
-        <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-blue-500/15 pt-4 sm:grid-cols-5">
-          <SubsystemTile label="REST API" value="Operational" tone="ok" />
-          <SubsystemTile
+        <div className="grid grid-cols-2 divide-y divide-slate-800 border-t border-slate-800 bg-navy-950/60 sm:grid-cols-5 sm:divide-x sm:divide-y-0">
+          <SubsystemCell label="REST API" value="Operational" tone="ok" />
+          <SubsystemCell
             label="Scam Scanner"
             value={
               state.data.checks.ai_scanner === "mock_mode"
@@ -110,12 +108,12 @@ export function ApiStatusBanner() {
                   : "idle"
             }
           />
-          <SubsystemTile
+          <SubsystemCell
             label="Auth & DB"
             value={state.data.checks.database === "ready" ? "Ready" : "Phase 3"}
             tone={state.data.checks.database === "ready" ? "ok" : "idle"}
           />
-          <SubsystemTile
+          <SubsystemCell
             label="URL Intel"
             value={
               state.data.checks.url_intelligence === "heuristic_only"
@@ -132,7 +130,7 @@ export function ApiStatusBanner() {
                   : "idle"
             }
           />
-          <SubsystemTile
+          <SubsystemCell
             label="OCR Engine"
             value={
               state.data.checks.screenshot_ocr === "ready"
@@ -151,11 +149,11 @@ export function ApiStatusBanner() {
           />
         </div>
       )}
-    </Card>
+    </div>
   );
 }
 
-function SubsystemTile({
+function SubsystemCell({
   label,
   value,
   tone = "idle",
@@ -164,16 +162,18 @@ function SubsystemTile({
   value: string;
   tone?: "ok" | "warn" | "idle";
 }) {
-  const toneClass =
+  const valueClass =
     tone === "ok"
       ? "text-emerald-300"
       : tone === "warn"
         ? "text-amber-300"
-        : "text-slate-300";
+        : "text-slate-400";
   return (
-    <div className="rounded-xl border border-blue-500/10 bg-navy-950/70 px-3 py-2">
-      <p className="text-[11px] text-slate-400">{label}</p>
-      <p className={`mt-0.5 text-xs font-semibold ${toneClass}`}>{value}</p>
+    <div className="flex items-center justify-between gap-2 px-3.5 py-2 sm:flex-col sm:items-start sm:gap-0.5">
+      <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+        {label}
+      </span>
+      <span className={`font-mono text-xs font-semibold ${valueClass}`}>{value}</span>
     </div>
   );
 }

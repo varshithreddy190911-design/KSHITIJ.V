@@ -47,7 +47,7 @@ export function HighlightedMessage({ message, evidence }: HighlightedMessageProp
   }
 
   return (
-    <div className="whitespace-pre-wrap break-words rounded-xl border border-blue-500/15 bg-navy-950/90 p-4 font-mono text-xs leading-relaxed text-slate-200 sm:text-sm">
+    <div className="whitespace-pre-wrap break-words rounded-lg border border-slate-800 bg-navy-950 p-4 font-mono text-xs leading-relaxed text-slate-200 sm:text-sm">
       {segments.map((segment, index) => {
         if (!segment.evidence) {
           return <span key={index}>{segment.text}</span>;
@@ -57,7 +57,7 @@ export function HighlightedMessage({ message, evidence }: HighlightedMessageProp
           <mark
             key={index}
             title={segment.evidence.reason}
-            className={`rounded px-1 py-0.5 font-medium underline decoration-2 underline-offset-2 ${
+            className={`rounded-sm px-1 py-0.5 font-medium underline decoration-2 underline-offset-2 ${
               isInjection
                 ? "bg-amber-500/25 text-amber-100 decoration-amber-400"
                 : "bg-rose-500/25 text-rose-100 decoration-rose-400"

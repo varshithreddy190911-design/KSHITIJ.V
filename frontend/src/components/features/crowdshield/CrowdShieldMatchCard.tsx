@@ -52,12 +52,12 @@ export function CrowdShieldMatchCard({ match }: CrowdShieldMatchCardProps) {
   if (match.status === "no_match") {
     return (
       <Card
-        className="border-blue-500/20 bg-navy-900/70"
+        className="border-slate-800 bg-navy-900"
         data-testid="crowdshield-match-none"
       >
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div className="flex items-start gap-3">
-            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-sky-400" aria-hidden="true" />
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-teal-400" aria-hidden="true" />
             <div className="text-xs leading-relaxed text-slate-300 sm:text-sm">
               <p className="font-semibold text-white">No Prior CrowdShield Match Found</p>
               <p className="mt-0.5 text-slate-400">
@@ -68,7 +68,7 @@ export function CrowdShieldMatchCard({ match }: CrowdShieldMatchCardProps) {
           </div>
           <Link
             to="/crowdshield"
-            className="shrink-0 text-xs font-semibold text-sky-400 hover:text-sky-300 hover:underline"
+            className="shrink-0 font-mono text-xs font-semibold text-teal-400 hover:text-teal-300 hover:underline"
           >
             Open CrowdShield
           </Link>
@@ -87,19 +87,19 @@ export function CrowdShieldMatchCard({ match }: CrowdShieldMatchCardProps) {
     <Card
       className={
         isExact
-          ? "border-rose-500/40 bg-rose-500/5"
-          : "border-amber-500/40 bg-amber-500/5"
+          ? "border-slate-800 border-l-2 border-l-rose-500 bg-navy-900"
+          : "border-slate-800 border-l-2 border-l-amber-400 bg-navy-900"
       }
       data-testid="crowdshield-match-card"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-blue-500/15 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div className="flex flex-wrap items-center gap-2">
           {isExact ? (
-            <ShieldAlert className="h-4 w-4 text-rose-300" aria-hidden="true" />
+            <ShieldAlert className="h-4 w-4 text-rose-400" aria-hidden="true" />
           ) : (
-            <AlertTriangle className="h-4 w-4 text-amber-300" aria-hidden="true" />
+            <AlertTriangle className="h-4 w-4 text-amber-400" aria-hidden="true" />
           )}
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-white">
+          <h3 className="text-xs font-semibold uppercase tracking-widest text-white sm:text-sm">
             {isExact ? "Exact Community Match" : "Similar Scam Pattern"}
           </h3>
           <Badge variant={isExact ? "danger" : "warning"}>
@@ -120,29 +120,29 @@ export function CrowdShieldMatchCard({ match }: CrowdShieldMatchCardProps) {
             : "This message closely resembles a previously reported scam pattern with modified details.")}
       </p>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-blue-500/15 bg-navy-950/75 p-3">
-          <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-400">
-            <Users className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+      <div className="mt-4 grid gap-2.5 sm:grid-cols-3">
+        <div className="rounded-lg border border-slate-800 bg-navy-950 p-3">
+          <p className="flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-wider text-slate-500">
+            <Users className="h-3.5 w-3.5 text-teal-400" aria-hidden="true" />
             Community Encounters
           </p>
-          <p className="mt-1 text-base font-bold text-white">
+          <p className="mt-1 font-mono text-sm font-bold text-white tabular-nums">
             {match.total_reports ?? 0} reports · {match.distinct_users ?? 0} distinct users
           </p>
         </div>
-        <div className="rounded-xl border border-blue-500/15 bg-navy-950/75 p-3">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+        <div className="rounded-lg border border-slate-800 bg-navy-950 p-3">
+          <p className="font-mono text-[10px] font-medium uppercase tracking-wider text-slate-500">
             Pattern Category
           </p>
           <p className="mt-1 text-sm font-semibold capitalize text-white">
             {formatCategory(match.scam_category)}
           </p>
         </div>
-        <div className="rounded-xl border border-blue-500/15 bg-navy-950/75 p-3">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+        <div className="rounded-lg border border-slate-800 bg-navy-950 p-3">
+          <p className="font-mono text-[10px] font-medium uppercase tracking-wider text-slate-500">
             First / Last Seen
           </p>
-          <p className="mt-1 text-xs font-medium text-slate-200">
+          <p className="mt-1 font-mono text-xs font-medium text-slate-200">
             {formatDate(match.first_seen_at)} → {formatDate(match.last_seen_at)}
           </p>
         </div>
@@ -181,13 +181,13 @@ export function CrowdShieldMatchCard({ match }: CrowdShieldMatchCardProps) {
         </div>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-blue-500/15 pt-3 text-[11px] text-slate-400">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-3 text-[11px] text-slate-400">
         <p>
           Community reports reflect user-submitted encounters — they are{" "}
           <strong className="text-slate-200">not proof</strong> that a message is fraudulent. No
           raw messages, identities, or fingerprints are shown.
         </p>
-        <Link to="/crowdshield" className="shrink-0 font-semibold text-sky-400 hover:underline">
+        <Link to="/crowdshield" className="shrink-0 font-mono font-semibold text-teal-400 hover:text-teal-300 hover:underline">
           View Trends
         </Link>
       </div>

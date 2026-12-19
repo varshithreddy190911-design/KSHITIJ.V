@@ -90,35 +90,35 @@ export function CommunityImpactPrompt({ clusterId }: CommunityImpactPromptProps)
   }
 
   return (
-    <Card className="border-sky-500/25 bg-navy-900/75" data-testid="community-impact-prompt">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
-          <MessageSquareHeart className="h-4 w-4 text-sky-400" aria-hidden="true" />
+    <Card className="border-slate-800 bg-navy-900" data-testid="community-impact-prompt">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-white sm:text-sm">
+          <MessageSquareHeart className="h-4 w-4 text-teal-400" aria-hidden="true" />
           Optional Community Impact Feedback
         </h3>
         <Badge variant="neutral">All questions optional</Badge>
       </div>
-      <p className="mt-1 text-xs leading-relaxed text-slate-400">
+      <p className="mt-2 text-xs leading-relaxed text-slate-400">
         Each question is counted independently with its own denominator. Skipping a question never
         skews the percentage, and totals stay hidden until at least 2 users answer that question.
       </p>
 
       {!user ? (
-        <p className="mt-3 rounded-xl border border-blue-500/15 bg-navy-950/70 px-3.5 py-2.5 text-xs text-slate-300">
-          <Link to="/login" className="font-semibold text-sky-400 hover:underline">
+        <p className="mt-3 rounded-lg border border-slate-800 bg-navy-950 px-3.5 py-2.5 text-xs text-slate-300">
+          <Link to="/login" className="font-semibold text-teal-400 hover:underline">
             Sign in
           </Link>{" "}
           to share optional feedback. Authentication prevents duplicate or manipulated votes — your
           identity is never shown publicly.
         </p>
       ) : (
-        <div className="mt-4 space-y-3">
+        <div className="mt-4 space-y-2.5">
           {QUESTIONS.map((q) => {
             const current = answers[q.key];
             return (
               <div
                 key={q.key}
-                className="flex flex-col justify-between gap-2 rounded-xl border border-blue-500/15 bg-navy-950/60 p-3 sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-2 rounded-lg border border-slate-800 bg-navy-950 p-3 sm:flex-row sm:items-center"
               >
                 <span className="text-xs font-medium text-slate-200 sm:text-sm">{q.label}</span>
                 <div className="flex shrink-0 gap-2" role="group" aria-label={q.label}>
@@ -126,7 +126,7 @@ export function CommunityImpactPrompt({ clusterId }: CommunityImpactPromptProps)
                     type="button"
                     aria-pressed={current === true}
                     onClick={() => toggleAnswer(q.key, true)}
-                    className={`cursor-pointer rounded-lg border px-3 py-1 text-xs font-semibold transition-colors ${
+                    className={`cursor-pointer rounded-md border px-3 py-1 font-mono text-xs font-semibold transition-colors ${
                       current === true
                         ? "border-emerald-400/60 bg-emerald-500/20 text-emerald-100"
                         : "border-slate-700 bg-navy-900 text-slate-300 hover:border-slate-500"

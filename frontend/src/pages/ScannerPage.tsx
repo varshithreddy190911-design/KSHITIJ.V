@@ -17,7 +17,6 @@ import { ScanResultsPanel } from "../components/features/scanner/ScanResultsPane
 import { AppShell } from "../components/layout/AppShell";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
-import { Card } from "../components/ui/Card";
 import { useAuth } from "../context/AuthContext";
 import { ApiError, scanMessage } from "../services/api";
 import { contributeTextScan } from "../services/crowdshield";
@@ -234,97 +233,45 @@ export function ScannerPage() {
   return (
     <AppShell
       title="Universal Scam Scanner"
-      subtitle="Phase 2 — Rule-based Mock Analysis Engine (offline, no Gemini API key required)."
+      subtitle="Rule-based Mock Analysis Engine · Offline · Zero storage by default"
     >
-      <div className="space-y-6">
-        {/* Transparent Mock Mode notice */}
-        <Card className="border-amber-500/30 bg-amber-500/5">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
-              <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" aria-hidden="true" />
-              <div className="text-xs leading-relaxed text-slate-200 sm:text-sm">
-                <p className="font-semibold text-amber-200">
-                  Running in MOCK ANALYSIS Mode (Rule-Based Engine)
-                </p>
-                <p className="mt-0.5 text-slate-300">
-                  Results are produced locally by explainable pattern rules —{" "}
-                  <span className="font-medium text-white">not Gemini AI</span>. No messages are
-                  stored, logged, or sent to third-party services, and links are never visited.
-                </p>
-              </div>
-            </div>
-            <Badge variant="warning" className="self-start sm:self-center">
-              MOCK MODE
-            </Badge>
+      <div className="space-y-4">
+        {/* Slim inline mode telemetry strip */}
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 border-l-2 border-l-amber-400 bg-navy-900 px-4 py-2.5 text-xs">
+          <div className="flex flex-wrap items-center gap-2.5 text-slate-300">
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden="true" />
+            <span className="font-semibold text-amber-200">
+              MOCK ANALYSIS Mode (Rule-Based Engine)
+            </span>
+            <span className="hidden text-slate-500 sm:inline">—</span>
+            <span className="text-slate-400">
+              Deterministic offline rules, <strong className="text-slate-200">not Gemini AI</strong>. Links are never fetched.
+            </span>
           </div>
-        </Card>
+          <Badge variant="warning">MOCK MODE</Badge>
+        </div>
 
-        {/* Scanner Form */}
-        <Card>
-          <form onSubmit={handleSubmit} noValidate className="space-y-5">
-            {/* Message type chips */}
-            <div>
-              <span className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Message Type
-              </span>
-              <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Message type">
-                {MESSAGE_TYPES.map((type) => {
-                  const selected = messageType === type.value;
-                  return (
-                    <button
-                      key={type.value}
-                      type="button"
-                      onClick={() => setMessageType(type.value)}
-                      aria-pressed={selected}
-                      className={`cursor-pointer rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors ${
-                        selected
-                          ? "border-sky-400/50 bg-blue-500/20 text-white"
-                          : "border-blue-500/15 bg-navy-950/70 text-slate-300 hover:border-blue-400/35 hover:text-white"
-                      }`}
-                    >
-                      {type.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Sample pills */}
-            <div>
-              <span className="block text-xs font-medium text-slate-400">
-                Quick examples (try Mock Mode instantly):
-              </span>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {SAMPLE_MESSAGES.map((sample) => (
-                  <button
-                    key={sample.label}
-                    type="button"
-                    onClick={() => handleApplySample(sample)}
-                    className="cursor-pointer rounded-lg border border-slate-700 bg-navy-950/60 px-2.5 py-1 text-xs text-sky-300 transition-colors hover:border-sky-400/40 hover:bg-navy-850"
-                  >
-                    + {sample.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Message textarea */}
-            <div>
-              <div className="flex items-center justify-between gap-2">
+        {/* 2-Column SOC Threat Analysis Workbench */}
+        <form onSubmit={handleSubmit} noValidate>
+          <div className="grid gap-4 md:grid-cols-12 md:items-start">
+            {/* Left col: Message Input Terminal */}
+            <div className="min-w-0 overflow-hidden rounded-lg border border-slate-800 bg-navy-900 md:col-span-7 xl:col-span-8">
+              {/* Integrated toolbar */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-navy-950/60 px-4 py-2.5">
                 <label
                   htmlFor="scan-message-input"
-                  className="text-sm font-semibold text-white"
+                  className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-200"
                 >
                   Suspicious Message Text
                 </label>
                 <div className="flex items-center gap-3">
                   <span
-                    className={`font-mono text-xs ${
+                    className={`font-mono text-[11px] tabular-nums ${
                       isOverLimit
                         ? "font-semibold text-rose-400"
                         : charCount > MAX_LENGTH * 0.9
                           ? "text-amber-300"
-                          : "text-slate-400"
+                          : "text-slate-500"
                     }`}
                   >
                     {charCount.toLocaleString()} / {MAX_LENGTH.toLocaleString()}
@@ -333,37 +280,89 @@ export function ScannerPage() {
                     <button
                       type="button"
                       onClick={handleClear}
-                      className="inline-flex cursor-pointer items-center gap-1 text-xs text-slate-400 hover:text-rose-300"
+                      className="inline-flex cursor-pointer items-center gap-1 font-mono text-[11px] text-slate-400 hover:text-rose-300"
                       aria-label="Clear message"
                     >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Trash2 className="h-3 w-3" aria-hidden="true" />
                       Clear
                     </button>
                   )}
                 </div>
               </div>
 
+              {/* Message Type selector strip */}
+              <div
+                className="flex flex-wrap items-center gap-1.5 border-b border-slate-800/80 px-4 py-2.5"
+                role="group"
+                aria-label="Message type"
+              >
+                <span className="mr-1 font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                  Channel:
+                </span>
+                {MESSAGE_TYPES.map((type) => {
+                  const selected = messageType === type.value;
+                  return (
+                    <button
+                      key={type.value}
+                      type="button"
+                      onClick={() => setMessageType(type.value)}
+                      aria-pressed={selected}
+                      className={`cursor-pointer rounded-md border px-2 py-1 font-mono text-[11px] font-medium transition-colors ${
+                        selected
+                          ? "border-teal-400/60 bg-teal-500/15 text-teal-200"
+                          : "border-slate-800 bg-navy-950 text-slate-400 hover:border-slate-600 hover:text-slate-200"
+                      }`}
+                    >
+                      {type.label}
+                    </button>
+                  );
+                })}
+              </div>
+
               <textarea
                 id="scan-message-input"
                 name="message"
-                rows={7}
+                rows={10}
                 value={message}
                 onChange={(e) => {
                   setMessage(e.target.value);
                   if (validationError) setValidationError(null);
                 }}
                 placeholder="Paste the suspicious SMS, WhatsApp chat, email, job offer, or payment alert here..."
-                className="mt-2 w-full rounded-xl border border-blue-500/25 bg-navy-950/90 p-4 text-sm leading-relaxed text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30"
+                className="block w-full resize-y bg-navy-950 px-4 py-3.5 font-mono text-xs leading-relaxed text-slate-100 placeholder:font-sans placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-inset focus:ring-teal-500/50 sm:text-sm"
                 aria-invalid={Boolean(validationError && !message.trim()) || isOverLimit}
               />
+
+              {/* Bottom sample loader bar */}
+              <div className="flex flex-wrap items-center gap-2 border-t border-slate-800 bg-navy-950/50 px-4 py-2.5">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                  Load sample:
+                </span>
+                {SAMPLE_MESSAGES.map((sample) => (
+                  <button
+                    key={sample.label}
+                    type="button"
+                    onClick={() => handleApplySample(sample)}
+                    className="cursor-pointer rounded border border-slate-700/80 bg-navy-900 px-2 py-0.5 font-mono text-[11px] text-teal-300 transition-colors hover:border-teal-500/50 hover:bg-navy-850"
+                  >
+                    + {sample.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {/* Language & Consent */}
-            <div className="grid gap-4 sm:grid-cols-12 sm:items-start">
-              <div className="sm:col-span-4">
+            {/* Right col: Analysis Controls & Privacy Consents Sidebar */}
+            <aside className="min-w-0 flex flex-col gap-3 rounded-lg border border-slate-800 bg-navy-900 p-4 md:col-span-5 xl:col-span-4">
+              <div className="border-b border-slate-800 pb-2.5">
+                <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-white">
+                  Analysis Controls
+                </h2>
+              </div>
+
+              <div>
                 <label
                   htmlFor="scan-language-select"
-                  className="block text-xs font-semibold uppercase tracking-wider text-slate-400"
+                  className="block font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400"
                 >
                   Language Hint
                 </label>
@@ -371,7 +370,7 @@ export function ScannerPage() {
                   id="scan-language-select"
                   value={language}
                   onChange={(e) => setLanguage(e.target.value)}
-                  className="mt-2 w-full rounded-xl border border-blue-500/25 bg-navy-950 px-3 py-2 text-sm text-slate-100 focus:border-sky-400 focus:outline-none"
+                  className="mt-1.5 w-full rounded-md border border-slate-700 bg-navy-950 px-3 py-2 text-xs text-slate-100 focus:border-teal-400 focus:outline-none"
                 >
                   <option value="en">English</option>
                   <option value="hi">Hindi (rules limited in Mock Mode)</option>
@@ -379,10 +378,14 @@ export function ScannerPage() {
                 </select>
               </div>
 
-              <div className="space-y-2.5 sm:col-span-8">
+              <div className="space-y-2 border-t border-slate-800 pt-3">
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                  Privacy &amp; Consent
+                </p>
+
                 <label
                   htmlFor="scan-consent-checkbox"
-                  className="flex cursor-pointer items-start gap-3 rounded-xl border border-blue-500/20 bg-navy-950/70 p-3.5 text-xs leading-relaxed text-slate-300 transition-colors hover:border-blue-400/35"
+                  className="flex cursor-pointer items-start gap-2.5 rounded-md border border-slate-700 bg-navy-950 p-2.5 text-[11px] leading-relaxed text-slate-300 transition-colors hover:border-teal-500/45"
                 >
                   <input
                     id="scan-consent-checkbox"
@@ -392,12 +395,11 @@ export function ScannerPage() {
                       setConsent(e.target.checked);
                       if (validationError) setValidationError(null);
                     }}
-                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-500 accent-sky-500"
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-slate-500 accent-teal-500"
                   />
                   <span>
                     <strong className="text-white">I consent</strong> to PhishGuard analyzing this
-                    message. Avoid pasting unnecessary personal data like passwords, OTPs, or full
-                    card numbers.
+                    message. Avoid pasting passwords, OTPs, or card numbers.
                   </span>
                 </label>
 
@@ -405,17 +407,17 @@ export function ScannerPage() {
                   <>
                     <label
                       htmlFor="scan-save-history-checkbox"
-                      className="flex cursor-pointer items-start gap-3 rounded-xl border border-blue-500/15 bg-navy-950/50 p-3 text-xs leading-relaxed text-slate-300 transition-colors hover:border-blue-400/30"
+                      className="flex cursor-pointer items-start gap-2.5 rounded-md border border-slate-800 bg-navy-950/70 p-2.5 text-[11px] leading-relaxed text-slate-300 transition-colors hover:border-slate-600"
                     >
                       <input
                         id="scan-save-history-checkbox"
                         type="checkbox"
                         checked={saveToHistory}
                         onChange={(e) => setSaveToHistory(e.target.checked)}
-                        className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-500 accent-sky-500"
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-slate-500 accent-teal-500"
                       />
                       <span>
-                        <strong className="text-sky-200">Save to my private Scan History</strong>{" "}
+                        <strong className="text-teal-200">Save to my private Scan History</strong>{" "}
                         (optional). Only your account can view or delete saved records via Row Level
                         Security.
                       </span>
@@ -423,79 +425,70 @@ export function ScannerPage() {
 
                     <label
                       htmlFor="scan-community-consent-checkbox"
-                      className="flex cursor-pointer items-start gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 text-xs leading-relaxed text-slate-300 transition-colors hover:border-emerald-400/35"
+                      className="flex cursor-pointer items-start gap-2.5 rounded-md border border-emerald-500/25 bg-emerald-500/5 p-2.5 text-[11px] leading-relaxed text-slate-300 transition-colors hover:border-emerald-400/45"
                     >
                       <input
                         id="scan-community-consent-checkbox"
                         type="checkbox"
                         checked={communityConsent}
                         onChange={(e) => setCommunityConsent(e.target.checked)}
-                        className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-500 accent-emerald-500"
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-slate-500 accent-emerald-500"
                       />
                       <span>
                         <strong className="text-emerald-200">
                           Optional — contribute anonymized pattern to CrowdShield
                         </strong>
-                        . Your raw message and identity are{" "}
+                        . Raw message and identity are{" "}
                         <strong className="text-white">never stored or shown publicly</strong>; only
-                        privacy-preserving keyed signatures are retained. Patterns become public
-                        only after 2+ distinct users report them.
+                        privacy-preserving keyed signatures are retained. Public only after 2+
+                        distinct users report them.
                       </span>
                     </label>
                   </>
                 ) : (
-                  <p className="px-1 text-xs text-slate-400">
-                    Not saved — stateless mode.{" "}
-                    <Link to="/login" className="font-semibold text-sky-400 hover:underline">
+                  <p className="rounded-md border border-slate-800 bg-navy-950/50 px-2.5 py-2 text-[11px] text-slate-400">
+                    Stateless mode.{" "}
+                    <Link to="/login" className="font-semibold text-teal-400 hover:underline">
                       Sign in
                     </Link>{" "}
-                    to optionally save scans to your private history or contribute anonymized
-                    patterns to CrowdShield.
+                    to optionally save scans or contribute anonymized patterns to CrowdShield.
                   </p>
                 )}
               </div>
-            </div>
 
-            {/* Inline validation / API error feedback */}
-            {validationError && (
-              <div
-                role="alert"
-                className="flex items-start gap-2.5 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-200 sm:text-sm"
-              >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{validationError}</span>
-              </div>
-            )}
-
-            {apiError && (
-              <div
-                role="alert"
-                className="flex flex-col justify-between gap-3 rounded-xl border border-rose-500/35 bg-rose-500/10 p-3.5 text-xs text-rose-100 sm:flex-row sm:items-center sm:text-sm"
-              >
-                <div className="flex items-start gap-2.5">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" aria-hidden="true" />
-                  <span>{apiError}</span>
-                </div>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => void runScan()}
-                  disabled={isLoading}
+              {validationError && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs text-amber-200"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  Retry
-                </Button>
-              </div>
-            )}
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{validationError}</span>
+                </div>
+              )}
 
-            {/* Submit button */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <p className="text-xs text-slate-400">
-                {user && saveToHistory
-                  ? "Saves to your private RLS-protected history · Links are never fetched."
-                  : "Stateless check · Not stored unless you opt in · Links are never fetched."}
-              </p>
-              <Button type="submit" size="lg" disabled={isLoading}>
+              {apiError && (
+                <div
+                  role="alert"
+                  className="space-y-2 rounded-md border border-rose-500/40 bg-rose-500/10 p-2.5 text-xs text-rose-100"
+                >
+                  <div className="flex items-start gap-2">
+                    <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-300" aria-hidden="true" />
+                    <span>{apiError}</span>
+                  </div>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => void runScan()}
+                    disabled={isLoading}
+                    className="w-full"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Retry
+                  </Button>
+                </div>
+              )}
+
+              <Button type="submit" size="lg" disabled={isLoading} className="w-full">
                 {isLoading ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -508,131 +501,125 @@ export function ScannerPage() {
                   </>
                 )}
               </Button>
-            </div>
-          </form>
-        </Card>
 
-        {/* Results Panel + optional save feedback */}
+              <p className="text-center font-mono text-[10px] text-slate-500">
+                {user && saveToHistory
+                  ? "RLS opt-in active · Links never fetched"
+                  : "Stateless · Zero storage unless opted in"}
+              </p>
+            </aside>
+          </div>
+        </form>
+
+        {/* Results Panel + optional save & CrowdShield feedback */}
         {result && (
           <div ref={resultsRef} className="space-y-4">
             {saveState.status === "saving" && (
-              <Card className="border-sky-500/30 bg-sky-500/10 py-3.5">
-                <div className="flex items-center gap-2.5 text-xs text-sky-100 sm:text-sm">
-                  <Loader2 className="h-4 w-4 animate-spin text-sky-300" aria-hidden="true" />
-                  Saving scan result to your private history…
-                </div>
-              </Card>
+              <div className="flex items-center gap-2.5 rounded-lg border border-teal-500/35 bg-teal-500/10 px-4 py-2.5 text-xs text-teal-100">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-teal-300" aria-hidden="true" />
+                Saving scan result to your private history…
+              </div>
             )}
 
             {saveState.status === "saved" && (
-              <Card className="border-emerald-500/35 bg-emerald-500/10 py-3.5">
-                <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-emerald-100 sm:text-sm">
-                  <span className="inline-flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
-                    Saved to your private Scan History.
-                  </span>
-                  <Link
-                    to={`/history/${saveState.id}`}
-                    className="inline-flex items-center gap-1.5 font-semibold text-emerald-200 hover:text-white hover:underline"
-                  >
-                    <BookmarkCheck className="h-4 w-4" aria-hidden="true" />
-                    View in History
-                  </Link>
-                </div>
-              </Card>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-100">
+                <span className="inline-flex items-center gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-300" aria-hidden="true" />
+                  Saved to your private Scan History.
+                </span>
+                <Link
+                  to={`/history/${saveState.id}`}
+                  className="inline-flex items-center gap-1.5 font-semibold text-emerald-200 hover:text-white hover:underline"
+                >
+                  <BookmarkCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  View in History
+                </Link>
+              </div>
             )}
 
             {saveState.status === "error" && (
-              <Card className="border-rose-500/35 bg-rose-500/10 py-3.5" role="alert">
-                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                  <div className="flex items-start gap-2.5 text-xs text-rose-100 sm:text-sm">
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" aria-hidden="true" />
-                    <span>{saveState.message}</span>
-                  </div>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() =>
-                      void persistScan(
-                        result.text,
-                        result.messageType,
-                        result.language,
-                        result.data,
-                      )
-                    }
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                    Retry Save
-                  </Button>
+              <div
+                className="flex flex-col justify-between gap-3 rounded-lg border border-rose-500/35 bg-rose-500/10 px-4 py-2.5 sm:flex-row sm:items-center"
+                role="alert"
+              >
+                <div className="flex items-start gap-2 text-xs text-rose-100">
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-300" aria-hidden="true" />
+                  <span>{saveState.message}</span>
                 </div>
-              </Card>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() =>
+                    void persistScan(
+                      result.text,
+                      result.messageType,
+                      result.language,
+                      result.data,
+                    )
+                  }
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  Retry Save
+                </Button>
+              </div>
             )}
 
             <ScanResultsPanel message={result.text} result={result.data} />
 
             {contributeState.status === "submitting" && (
-              <Card className="border-emerald-500/30 bg-emerald-500/10 py-3.5">
-                <div className="flex items-center gap-2.5 text-xs text-emerald-100 sm:text-sm">
-                  <Loader2 className="h-4 w-4 animate-spin text-emerald-300" aria-hidden="true" />
-                  Contributing anonymized pattern signatures to CrowdShield…
-                </div>
-              </Card>
+              <div className="flex items-center gap-2.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-100">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-300" aria-hidden="true" />
+                Contributing anonymized pattern signatures to CrowdShield…
+              </div>
             )}
 
             {contributeState.status === "contributed" && (
-              <Card
-                className="border-emerald-500/35 bg-emerald-500/10 py-3.5"
+              <div
+                className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-100"
                 data-testid="scanner-crowdshield-contribution"
               >
-                <div className="flex flex-wrap items-start justify-between gap-3 text-xs text-emerald-100 sm:text-sm">
-                  <div className="flex items-start gap-2">
-                    <CheckCircle2
-                      className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300"
-                      aria-hidden="true"
-                    />
-                    <div>
-                      <p className="font-semibold text-emerald-100">
-                        Anonymized Pattern Shared with CrowdShield
-                      </p>
-                      <p className="mt-0.5 text-xs text-emerald-100/90">
-                        {contributeState.data.note} ({contributeState.data.total_reports} report
-                        {contributeState.data.total_reports === 1 ? "" : "s"} ·{" "}
-                        {contributeState.data.distinct_users} distinct user
-                        {contributeState.data.distinct_users === 1 ? "" : "s"}). Raw message text
-                        was not stored.
-                      </p>
-                    </div>
+                <div className="flex items-start gap-2">
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-300" aria-hidden="true" />
+                  <div>
+                    <p className="font-semibold text-emerald-100">
+                      Anonymized Pattern Shared with CrowdShield
+                    </p>
+                    <p className="mt-0.5 text-emerald-100/90">
+                      {contributeState.data.note} ({contributeState.data.total_reports} report
+                      {contributeState.data.total_reports === 1 ? "" : "s"} ·{" "}
+                      {contributeState.data.distinct_users} distinct user
+                      {contributeState.data.distinct_users === 1 ? "" : "s"}). Raw message text was
+                      not stored.
+                    </p>
                   </div>
-                  <Link
-                    to="/crowdshield"
-                    className="shrink-0 text-xs font-semibold text-emerald-200 hover:text-white hover:underline"
-                  >
-                    Open CrowdShield
-                  </Link>
                 </div>
-              </Card>
+                <Link
+                  to="/crowdshield"
+                  className="shrink-0 font-mono text-xs font-semibold text-emerald-200 hover:text-white hover:underline"
+                >
+                  Open CrowdShield
+                </Link>
+              </div>
             )}
 
             {contributeState.status === "error" && (
-              <Card className="border-amber-500/35 bg-amber-500/10 py-3.5" role="alert">
-                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                  <div className="flex items-start gap-2.5 text-xs text-amber-100 sm:text-sm">
-                    <AlertCircle
-                      className="mt-0.5 h-4 w-4 shrink-0 text-amber-300"
-                      aria-hidden="true"
-                    />
-                    <span>{contributeState.message}</span>
-                  </div>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => void submitCommunityContribution(result.text, result.language)}
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                    Retry Share
-                  </Button>
+              <div
+                className="flex flex-col justify-between gap-3 rounded-lg border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 sm:flex-row sm:items-center"
+                role="alert"
+              >
+                <div className="flex items-start gap-2 text-xs text-amber-100">
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
+                  <span>{contributeState.message}</span>
                 </div>
-              </Card>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => void submitCommunityContribution(result.text, result.language)}
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  Retry Share
+                </Button>
+              </div>
             )}
 
             {result.data.crowdshield && <CrowdShieldMatchCard match={result.data.crowdshield} />}
@@ -652,40 +639,41 @@ export function ScannerPage() {
           </div>
         )}
 
-        {/* Scam DNA explanation anchored for /scanner#scam-dna */}
-        <div ref={scamDnaRef} id="scam-dna">
-          <Card className="border-blue-500/20 bg-navy-900/70">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-sky-300">
-                <Fingerprint className="h-4 w-4" aria-hidden="true" />
-                How Scam DNA Works
-              </h2>
-              <Badge variant="warning">Included in Mock Scan</Badge>
-            </div>
-            <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
-              Scam DNA is generated automatically whenever you run the Universal Scam Scanner
-              above or the Screenshot Scanner — there is no separate standalone form. Every scan
-              maps matched phrases to ten manipulation tactics:
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {[
-                "Greed & Rewards",
-                "Advance Payment Trap",
-                "Urgency & Pressure",
-                "Scarcity & FOMO",
-                "Fear & Threat",
-                "Authority Impersonation",
-                "Secrecy & Isolation",
-                "Credential Theft",
-                "Emotional Manipulation",
-                "Social Proof",
-              ].map((tactic) => (
-                <Badge key={tactic} variant="neutral">
-                  {tactic}
-                </Badge>
-              ))}
-            </div>
-          </Card>
+        {/* Compact Scam DNA 10-channel reference footer for /scanner#scam-dna */}
+        <div
+          ref={scamDnaRef}
+          id="scam-dna"
+          className="rounded-lg border border-slate-800 bg-navy-900 px-4 py-3.5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-teal-300">
+              <Fingerprint className="h-3.5 w-3.5" aria-hidden="true" />
+              How Scam DNA Works
+            </h2>
+            <Badge variant="neutral">10 Canonical Tactics</Badge>
+          </div>
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+            Generated automatically on every text or screenshot scan — mapping exact matched phrases
+            to ten psychological manipulation vectors:
+          </p>
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
+            {[
+              "Greed & Rewards",
+              "Advance Payment Trap",
+              "Urgency & Pressure",
+              "Scarcity & FOMO",
+              "Fear & Threat",
+              "Authority Impersonation",
+              "Secrecy & Isolation",
+              "Credential Theft",
+              "Emotional Manipulation",
+              "Social Proof",
+            ].map((tactic) => (
+              <Badge key={tactic} variant="neutral">
+                {tactic}
+              </Badge>
+            ))}
+          </div>
         </div>
       </div>
     </AppShell>

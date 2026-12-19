@@ -20,10 +20,10 @@ export function AuthCallbackPage() {
           </Link>
         </div>
 
-        <Card className="border-blue-400/25 bg-navy-900/95">
+        <Card className="border-slate-800 bg-navy-900">
           {loading ? (
             <div className="space-y-3 py-4" role="status" aria-live="polite">
-              <Loader2 className="mx-auto h-8 w-8 animate-spin text-sky-400" aria-hidden="true" />
+              <Loader2 className="mx-auto h-7 w-7 animate-spin text-teal-400" aria-hidden="true" />
               <h1 className="text-lg font-bold text-white">Verifying your email…</h1>
               <p className="text-xs text-slate-400">
                 Please wait while Supabase confirms your session.
@@ -31,8 +31,8 @@ export function AuthCallbackPage() {
             </div>
           ) : user ? (
             <div className="space-y-4 py-2">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-500/35 bg-emerald-500/15 text-emerald-300">
-                <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-lg border border-emerald-500/35 bg-emerald-500/15 text-emerald-300">
+                <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
               </div>
               <h1 className="text-xl font-bold text-white">Email verified</h1>
               <p className="text-sm text-slate-300">
@@ -41,15 +41,15 @@ export function AuthCallbackPage() {
               </p>
               <Link
                 to="/dashboard"
-                className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-900/40 hover:from-blue-500 hover:to-sky-400"
+                className="inline-flex items-center justify-center rounded-lg border border-teal-400/60 bg-teal-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-teal-400"
               >
                 Go to Dashboard
               </Link>
             </div>
           ) : (
             <div className="space-y-4 py-2">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-500/35 bg-amber-500/15 text-amber-300">
-                <AlertCircle className="h-6 w-6" aria-hidden="true" />
+              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-lg border border-amber-500/35 bg-amber-500/15 text-amber-300">
+                <AlertCircle className="h-5 w-5" aria-hidden="true" />
               </div>
               <h1 className="text-xl font-bold text-white">Verification link processed</h1>
               <p className="text-sm text-slate-300">
@@ -58,7 +58,7 @@ export function AuthCallbackPage() {
               </p>
               <Link
                 to="/login"
-                className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-5 py-2.5 text-sm font-semibold text-white"
+                className="inline-flex items-center justify-center rounded-lg border border-teal-400/60 bg-teal-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-teal-400"
               >
                 Continue to Sign In
               </Link>

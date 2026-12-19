@@ -22,7 +22,6 @@ import { ScreenshotResultsPanel } from "../components/features/screenshot/Screen
 import { AppShell } from "../components/layout/AppShell";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
-import { Card } from "../components/ui/Card";
 import { useAuth } from "../context/AuthContext";
 import { ApiError, scanScreenshot } from "../services/api";
 import { saveScanToHistory } from "../services/scanHistory";
@@ -211,131 +210,159 @@ export function ScreenshotScannerPage() {
   return (
     <AppShell
       title="Screenshot Scanner & OCR"
-      subtitle="Phase 5 — Upload a suspicious screenshot for local backend OCR and scam analysis."
+      subtitle="Validated in-memory backend OCR · No image storage"
     >
-      <div className="space-y-6">
-        {/* Accurate privacy notice — never claims on-device processing */}
-        <Card className="border-sky-500/30 bg-sky-500/5">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
-              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-sky-300" aria-hidden="true" />
-              <div className="text-xs leading-relaxed text-slate-200 sm:text-sm">
-                <p className="font-semibold text-sky-200">
-                  Server-Side Local OCR — Zero External Image Uploads
-                </p>
-                <p className="mt-0.5 text-slate-300">
-                  Your screenshot is uploaded to the <strong className="text-white">PhishGuard backend server</strong>{" "}
-                  and processed locally in memory on that server (not on your device). The original
-                  image is never saved, logged, or sent to third-party OCR or AI services.
-                </p>
-              </div>
-            </div>
-            <Badge variant="warning" className="self-start sm:self-center">
-              LOCAL OCR
-            </Badge>
+      <div className="space-y-4">
+        {/* Slim accurate server-side privacy notice strip */}
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 border-l-2 border-l-teal-400 bg-navy-900 px-4 py-2.5 text-xs">
+          <div className="flex flex-wrap items-center gap-2.5 text-slate-300">
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-teal-400" aria-hidden="true" />
+            <span className="font-semibold text-white">Server-Side Local OCR</span>
+            <span className="hidden text-slate-500 sm:inline">—</span>
+            <span className="text-slate-400">
+              Processed in memory on the{" "}
+              <strong className="text-slate-200">PhishGuard backend server</strong> (not on your
+              device). Original image is never saved or sent externally.
+            </span>
           </div>
-        </Card>
+          <Badge variant="info">LOCAL OCR</Badge>
+        </div>
 
-        <Card>
-          <form onSubmit={handleSubmit} noValidate className="space-y-5">
-            {/* Hidden file input triggered by dropzone or replace button */}
-            <input
-              ref={fileInputRef}
-              id="screenshot-file-input"
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              onChange={handleFileChange}
-              className="sr-only"
-              aria-label="Choose screenshot image"
-            />
-
-            {!selectedFile ? (
-              <div
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setIsDragging(true);
-                }}
-                onDragLeave={() => setIsDragging(false)}
-                onDrop={handleDrop}
-                onClick={() => fileInputRef.current?.click()}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    fileInputRef.current?.click();
-                  }
-                }}
-                className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-12 text-center transition-colors ${
-                  isDragging
-                    ? "border-sky-400 bg-sky-500/10"
-                    : "border-blue-500/30 bg-navy-950/70 hover:border-sky-400/60 hover:bg-navy-900"
-                }`}
-              >
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-sky-400/30 bg-sky-500/10 text-sky-300">
-                  <ImagePlus className="h-6 w-6" aria-hidden="true" />
-                </div>
-                <p className="mt-4 text-sm font-semibold text-white">
-                  Drag &amp; drop a screenshot here, or click to select
-                </p>
-                <p className="mt-1 text-xs text-slate-400">
-                  PNG, JPG, JPEG, or WebP · Max 5 MB · Static single image only (no SVG, GIF, PDF)
-                </p>
-                <p className="mt-2 text-[11px] text-slate-500">
-                  Selecting a file does NOT upload it automatically.
-                </p>
+        {/* 2-Column OCR Forensics Workbench */}
+        <form onSubmit={handleSubmit} noValidate>
+          <div className="grid gap-4 md:grid-cols-12 md:items-start">
+            {/* Left col: Image Ingestion & Preview Console */}
+            <div className="min-w-0 overflow-hidden rounded-lg border border-slate-800 bg-navy-900 md:col-span-7 xl:col-span-8">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-navy-950/60 px-4 py-2.5">
+                <span className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-200">
+                  Screenshot Ingestion
+                </span>
+                <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                  PNG · JPG · JPEG · WebP · Max 5 MB
+                </span>
               </div>
-            ) : (
-              <div className="rounded-2xl border border-blue-500/25 bg-navy-950/80 p-4">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-                  {previewUrl && (
-                    <div className="overflow-hidden rounded-xl border border-slate-700/70 bg-navy-900 sm:w-56 sm:shrink-0">
-                      <img
-                        src={previewUrl}
-                        alt={`Preview of ${selectedFile.name}`}
-                        className="max-h-56 w-full object-contain"
-                      />
-                    </div>
-                  )}
 
-                  <div className="flex-1 space-y-2">
-                    <p className="text-sm font-semibold text-white break-all">{selectedFile.name}</p>
-                    <p className="text-xs text-slate-400">
-                      {selectedFile.type || "image"} ·{" "}
-                      {(selectedFile.size / 1024).toFixed(1)} KB · Ready to upload (not sent yet)
+              <input
+                ref={fileInputRef}
+                id="screenshot-file-input"
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={handleFileChange}
+                className="sr-only"
+                aria-label="Choose screenshot image"
+              />
+
+              <div className="p-4">
+                {!selectedFile ? (
+                  <div
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setIsDragging(true);
+                    }}
+                    onDragLeave={() => setIsDragging(false)}
+                    onDrop={handleDrop}
+                    onClick={() => fileInputRef.current?.click()}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        fileInputRef.current?.click();
+                      }
+                    }}
+                    className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-6 py-16 text-center transition-colors ${
+                      isDragging
+                        ? "border-teal-400 bg-teal-500/10"
+                        : "border-slate-700 bg-navy-950 hover:border-teal-500/60 hover:bg-navy-900"
+                    }`}
+                  >
+                    <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-slate-700 bg-navy-900 text-teal-400">
+                      <ImagePlus className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <p className="mt-4 text-sm font-semibold text-white">
+                      Drag &amp; drop a screenshot here, or click to select
                     </p>
-                    <div className="flex flex-wrap gap-2 pt-2">
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => fileInputRef.current?.click()}
-                        disabled={isLoading}
-                      >
-                        <Replace className="h-3.5 w-3.5" aria-hidden="true" />
-                        Replace Image
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={handleRemoveFile}
-                        disabled={isLoading}
-                        className="text-slate-300 hover:text-rose-300"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        Remove
-                      </Button>
+                    <p className="mt-1 font-mono text-[11px] text-slate-500">
+                      Static single image only (no SVG, GIF, PDF) · Manual submit required
+                    </p>
+                    <p className="mt-2 text-[11px] text-slate-500">
+                      Selecting a file does NOT upload it automatically.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="rounded-lg border border-slate-800 bg-navy-950 p-4">
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+                      {previewUrl && (
+                        <div className="overflow-hidden rounded-md border border-slate-700 bg-navy-900 sm:w-64 sm:shrink-0">
+                          <img
+                            src={previewUrl}
+                            alt={`Preview of ${selectedFile.name}`}
+                            className="max-h-64 w-full object-contain"
+                          />
+                        </div>
+                      )}
+
+                      <div className="flex-1 space-y-2.5">
+                        <p className="break-all font-mono text-xs font-semibold text-white sm:text-sm">
+                          {selectedFile.name}
+                        </p>
+                        <div className="grid grid-cols-2 gap-2">
+                          <div className="rounded border border-slate-800 bg-navy-900 px-2.5 py-1.5">
+                            <p className="font-mono text-[9px] uppercase text-slate-500">MIME</p>
+                            <p className="font-mono text-[11px] text-slate-200">
+                              {selectedFile.type || "image"}
+                            </p>
+                          </div>
+                          <div className="rounded border border-slate-800 bg-navy-900 px-2.5 py-1.5">
+                            <p className="font-mono text-[9px] uppercase text-slate-500">Size</p>
+                            <p className="font-mono text-[11px] text-slate-200 tabular-nums">
+                              {(selectedFile.size / 1024).toFixed(1)} KB
+                            </p>
+                          </div>
+                        </div>
+                        <p className="text-[11px] text-teal-300">
+                          Ready to upload (not sent yet)
+                        </p>
+                        <div className="flex flex-wrap gap-2 pt-1">
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => fileInputRef.current?.click()}
+                            disabled={isLoading}
+                          >
+                            <Replace className="h-3.5 w-3.5" aria-hidden="true" />
+                            Replace Image
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={handleRemoveFile}
+                            disabled={isLoading}
+                            className="text-slate-300 hover:text-rose-300"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            Remove
+                          </Button>
+                        </div>
+                      </div>
                     </div>
                   </div>
-                </div>
+                )}
               </div>
-            )}
+            </div>
 
-            {/* OCR language + separate privacy consents */}
-            <div className="grid gap-4 sm:grid-cols-12 sm:items-start">
-              <div className="sm:col-span-4">
+            {/* Right col: OCR Settings & 4-Tier Consent Inspector */}
+            <aside className="min-w-0 flex flex-col gap-3 rounded-lg border border-slate-800 bg-navy-900 p-4 md:col-span-5 xl:col-span-4">
+              <div className="border-b border-slate-800 pb-2.5">
+                <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-white">
+                  OCR &amp; Consent Controls
+                </h2>
+              </div>
+
+              <div>
                 <label
                   htmlFor="screenshot-language-select"
-                  className="block text-xs font-semibold uppercase tracking-wider text-slate-400"
+                  className="block font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400"
                 >
                   OCR Language Hint
                 </label>
@@ -343,7 +370,7 @@ export function ScreenshotScannerPage() {
                   id="screenshot-language-select"
                   value={language}
                   onChange={(e) => setLanguage(e.target.value)}
-                  className="mt-2 w-full rounded-xl border border-blue-500/25 bg-navy-950 px-3 py-2 text-sm text-slate-100 focus:border-sky-400 focus:outline-none"
+                  className="mt-1.5 w-full rounded-md border border-slate-700 bg-navy-950 px-3 py-2 text-xs text-slate-100 focus:border-teal-400 focus:outline-none"
                 >
                   <option value="en">English (eng)</option>
                   <option value="hi">Hindi (hin — falls back to eng if missing)</option>
@@ -351,11 +378,15 @@ export function ScreenshotScannerPage() {
                 </select>
               </div>
 
-              <div className="space-y-2.5 sm:col-span-8">
+              <div className="space-y-2 border-t border-slate-800 pt-3">
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                  Separate Explicit Consents
+                </p>
+
                 {/* 1. Required local OCR processing consent */}
                 <label
                   htmlFor="screenshot-consent-checkbox"
-                  className="flex cursor-pointer items-start gap-3 rounded-xl border border-blue-500/20 bg-navy-950/70 p-3.5 text-xs leading-relaxed text-slate-300 transition-colors hover:border-blue-400/35"
+                  className="flex cursor-pointer items-start gap-2.5 rounded-md border border-slate-700 bg-navy-950 p-2.5 text-[11px] leading-relaxed text-slate-300 transition-colors hover:border-teal-500/45"
                 >
                   <input
                     id="screenshot-consent-checkbox"
@@ -365,73 +396,69 @@ export function ScreenshotScannerPage() {
                       setConsent(e.target.checked);
                       if (validationError) setValidationError(null);
                     }}
-                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-500 accent-sky-500"
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-slate-500 accent-teal-500"
                   />
                   <span>
                     <strong className="text-white">I consent</strong> to uploading this screenshot
                     to the PhishGuard backend for local in-memory OCR and offline analysis
-                    (required). Avoid uploading unredacted OTPs, passwords, or ID cards.
+                    (required). Avoid unredacted OTPs, passwords, or ID cards.
                   </span>
                 </label>
 
                 {/* 2. Separate optional external AI consent */}
                 <label
                   htmlFor="screenshot-external-ai-consent"
-                  className="flex cursor-pointer items-start gap-3 rounded-xl border border-amber-500/25 bg-amber-500/5 p-3 text-xs leading-relaxed text-slate-300 transition-colors hover:border-amber-400/40"
+                  className="flex cursor-pointer items-start gap-2.5 rounded-md border border-amber-500/30 bg-amber-500/5 p-2.5 text-[11px] leading-relaxed text-slate-300 transition-colors hover:border-amber-400/50"
                 >
                   <input
                     id="screenshot-external-ai-consent"
                     type="checkbox"
                     checked={externalAiConsent}
                     onChange={(e) => setExternalAiConsent(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-500 accent-amber-500"
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-slate-500 accent-amber-500"
                   />
                   <span>
                     <strong className="text-amber-200">
                       Optional — allow third-party AI analysis of extracted text
                     </strong>
-                    : If enabled and configured on the backend, only the{" "}
-                    <strong className="text-white">OCR-extracted text</strong> (never the image)
-                    would be sent to an external AI provider (currently disabled in Mock Mode).
-                    Leave unchecked to keep analysis strictly offline.
+                    : Only <strong className="text-white">OCR-extracted text</strong> (never the
+                    image) would be sent if enabled (disabled in Mock Mode).
                   </span>
                 </label>
 
-                {/* 3. Separate optional Scan History & CrowdShield consents (authenticated users only) */}
+                {/* 3 & 4. Optional Scan History & CrowdShield consents (authenticated only) */}
                 {user ? (
                   <>
                     <label
                       htmlFor="screenshot-save-history-checkbox"
-                      className="flex cursor-pointer items-start gap-3 rounded-xl border border-blue-500/15 bg-navy-950/50 p-3 text-xs leading-relaxed text-slate-300 transition-colors hover:border-blue-400/30"
+                      className="flex cursor-pointer items-start gap-2.5 rounded-md border border-slate-800 bg-navy-950/70 p-2.5 text-[11px] leading-relaxed text-slate-300 transition-colors hover:border-slate-600"
                     >
                       <input
                         id="screenshot-save-history-checkbox"
                         type="checkbox"
                         checked={saveToHistory}
                         onChange={(e) => setSaveToHistory(e.target.checked)}
-                        className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-500 accent-sky-500"
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-slate-500 accent-teal-500"
                       />
                       <span>
-                        <strong className="text-sky-200">
+                        <strong className="text-teal-200">
                           Optional — save extracted text &amp; analysis to my private Scan History
                         </strong>
-                        . Stores only the OCR text and risk report under your account (RLS-protected).{" "}
-                        <strong className="text-white">
-                          The original screenshot is never stored.
-                        </strong>
+                        . RLS-protected.{" "}
+                        <strong className="text-white">The original screenshot is never stored.</strong>
                       </span>
                     </label>
 
                     <label
                       htmlFor="screenshot-community-consent-checkbox"
-                      className="flex cursor-pointer items-start gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 text-xs leading-relaxed text-slate-300 transition-colors hover:border-emerald-400/35"
+                      className="flex cursor-pointer items-start gap-2.5 rounded-md border border-emerald-500/25 bg-emerald-500/5 p-2.5 text-[11px] leading-relaxed text-slate-300 transition-colors hover:border-emerald-400/45"
                     >
                       <input
                         id="screenshot-community-consent-checkbox"
                         type="checkbox"
                         checked={communityConsent}
                         onChange={(e) => setCommunityConsent(e.target.checked)}
-                        className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-500 accent-emerald-500"
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-slate-500 accent-emerald-500"
                       />
                       <span>
                         <strong className="text-emerald-200">
@@ -439,60 +466,55 @@ export function ScreenshotScannerPage() {
                         </strong>
                         . OCR text is processed temporarily in backend memory during this request;{" "}
                         <strong className="text-white">screenshots are never persisted</strong>, and
-                        only privacy-preserving keyed signatures are retained. Patterns appear
-                        publicly only after 2+ distinct users report them.
+                        only privacy-preserving keyed signatures are retained. Public only after 2+
+                        distinct users report them.
                       </span>
                     </label>
                   </>
                 ) : (
-                  <p className="px-1 text-xs text-slate-400">
-                    Nothing is saved — stateless mode.{" "}
-                    <Link to="/login" className="font-semibold text-sky-400 hover:underline">
+                  <p className="rounded-md border border-slate-800 bg-navy-950/50 px-2.5 py-2 text-[11px] text-slate-400">
+                    Stateless mode.{" "}
+                    <Link to="/login" className="font-semibold text-teal-400 hover:underline">
                       Sign in
                     </Link>{" "}
-                    to optionally save extracted text results to your private history or contribute
-                    anonymized OCR patterns to CrowdShield.
+                    to optionally save extracted text results or contribute anonymized OCR patterns.
                   </p>
                 )}
               </div>
-            </div>
 
-            {validationError && (
-              <div
-                role="alert"
-                className="flex items-start gap-2.5 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-200 sm:text-sm"
-              >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{validationError}</span>
-              </div>
-            )}
-
-            {apiError && (
-              <div
-                role="alert"
-                className="flex flex-col justify-between gap-3 rounded-xl border border-rose-500/35 bg-rose-500/10 p-3.5 text-xs text-rose-100 sm:flex-row sm:items-center sm:text-sm"
-              >
-                <div className="flex items-start gap-2.5">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" aria-hidden="true" />
-                  <span>{apiError}</span>
-                </div>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => void runScreenshotScan()}
-                  disabled={isLoading}
+              {validationError && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs text-amber-200"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  Retry
-                </Button>
-              </div>
-            )}
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{validationError}</span>
+                </div>
+              )}
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <p className="text-xs text-slate-400">
-                Screenshot is never saved · Extracted text is never logged.
-              </p>
-              <Button type="submit" size="lg" disabled={isLoading}>
+              {apiError && (
+                <div
+                  role="alert"
+                  className="space-y-2 rounded-md border border-rose-500/40 bg-rose-500/10 p-2.5 text-xs text-rose-100"
+                >
+                  <div className="flex items-start gap-2">
+                    <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-300" aria-hidden="true" />
+                    <span>{apiError}</span>
+                  </div>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => void runScreenshotScan()}
+                    disabled={isLoading}
+                    className="w-full"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Retry
+                  </Button>
+                </div>
+              )}
+
+              <Button type="submit" size="lg" disabled={isLoading} className="w-full">
                 {isLoading ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -505,57 +527,58 @@ export function ScreenshotScannerPage() {
                   </>
                 )}
               </Button>
-            </div>
-          </form>
-        </Card>
+
+              <p className="text-center font-mono text-[10px] text-slate-500">
+                Image never saved · Text never logged
+              </p>
+            </aside>
+          </div>
+        </form>
 
         {result && (
           <div ref={resultsRef} className="space-y-4">
             {saveState.status === "saving" && (
-              <Card className="border-sky-500/30 bg-sky-500/10 py-3.5">
-                <div className="flex items-center gap-2.5 text-xs text-sky-100 sm:text-sm">
-                  <Loader2 className="h-4 w-4 animate-spin text-sky-300" aria-hidden="true" />
-                  Saving OCR text &amp; analysis to your private history (image is NOT saved)…
-                </div>
-              </Card>
+              <div className="flex items-center gap-2.5 rounded-lg border border-teal-500/35 bg-teal-500/10 px-4 py-2.5 text-xs text-teal-100">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-teal-300" aria-hidden="true" />
+                Saving OCR text &amp; analysis to your private history (image is NOT saved)…
+              </div>
             )}
 
             {saveState.status === "saved" && (
-              <Card className="border-emerald-500/35 bg-emerald-500/10 py-3.5">
-                <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-emerald-100 sm:text-sm">
-                  <span className="inline-flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
-                    Saved extracted text &amp; analysis to Scan History (original image was not
-                    stored).
-                  </span>
-                  <Link
-                    to={`/history/${saveState.id}`}
-                    className="inline-flex items-center gap-1.5 font-semibold text-emerald-200 hover:text-white hover:underline"
-                  >
-                    <BookmarkCheck className="h-4 w-4" aria-hidden="true" />
-                    View in History
-                  </Link>
-                </div>
-              </Card>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-100">
+                <span className="inline-flex items-center gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-300" aria-hidden="true" />
+                  Saved extracted text &amp; analysis to Scan History (original image was not
+                  stored).
+                </span>
+                <Link
+                  to={`/history/${saveState.id}`}
+                  className="inline-flex items-center gap-1.5 font-semibold text-emerald-200 hover:text-white hover:underline"
+                >
+                  <BookmarkCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  View in History
+                </Link>
+              </div>
             )}
 
             {saveState.status === "error" && (
-              <Card className="border-rose-500/35 bg-rose-500/10 py-3.5" role="alert">
-                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                  <div className="flex items-start gap-2.5 text-xs text-rose-100 sm:text-sm">
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" aria-hidden="true" />
-                    <span>{saveState.message}</span>
-                  </div>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => void persistOcrAnalysis(result)}
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                    Retry Save
-                  </Button>
+              <div
+                className="flex flex-col justify-between gap-3 rounded-lg border border-rose-500/35 bg-rose-500/10 px-4 py-2.5 sm:flex-row sm:items-center"
+                role="alert"
+              >
+                <div className="flex items-start gap-2 text-xs text-rose-100">
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-300" aria-hidden="true" />
+                  <span>{saveState.message}</span>
                 </div>
-              </Card>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => void persistOcrAnalysis(result)}
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  Retry Save
+                </Button>
+              </div>
             )}
 
             <ScreenshotResultsPanel result={result} />

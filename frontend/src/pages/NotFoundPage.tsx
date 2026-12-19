@@ -5,31 +5,31 @@ import { Card } from "../components/ui/Card";
 export function NotFoundPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-navy-950 px-4">
-      <Card className="max-w-md text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-blue-500/25 bg-blue-500/10 text-sky-400">
-          <ShieldQuestion className="h-6 w-6" aria-hidden="true" />
+      <Card className="max-w-md border-slate-800 bg-navy-900 text-center">
+        <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-lg border border-slate-700 bg-navy-950 text-teal-400">
+          <ShieldQuestion className="h-5 w-5" aria-hidden="true" />
         </div>
-        <h1 className="mt-4 text-2xl font-bold text-white">Page not found</h1>
+        <h1 className="mt-4 text-xl font-bold text-white">Page not found</h1>
         <p className="mt-2 text-sm text-slate-400">
           That route does not exist in PhishGuard. Return to the landing page or dashboard.
         </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
+        <div className="mt-6 flex flex-wrap justify-center gap-2.5">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-4 py-2 text-sm font-semibold text-white"
+            className="inline-flex items-center gap-2 rounded-lg border border-teal-400/60 bg-teal-500 px-4 py-2 text-sm font-semibold text-slate-950 transition-colors hover:bg-teal-400"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Home
           </Link>
           <Link
             to="/scanner"
-            className="inline-flex items-center rounded-xl border border-sky-400/35 bg-blue-500/15 px-4 py-2 text-sm font-semibold text-sky-200 hover:bg-blue-500/25"
+            className="inline-flex items-center rounded-lg border border-teal-400/35 bg-teal-500/10 px-4 py-2 text-sm font-semibold text-teal-200 hover:bg-teal-500/20"
           >
             Scanner
           </Link>
           <Link
             to="/dashboard"
-            className="inline-flex items-center rounded-xl border border-blue-500/25 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-navy-850"
+            className="inline-flex items-center rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-navy-850"
           >
             Dashboard
           </Link>

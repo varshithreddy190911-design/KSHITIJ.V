@@ -52,7 +52,7 @@ export function SettingsPrivacyPage() {
             {INDIA_CYBER_RESOURCES.map((resource) => (
               <div
                 key={resource.name}
-                className="flex flex-col justify-between rounded-xl border border-blue-500/15 bg-navy-950/80 p-4"
+                className="flex flex-col justify-between rounded-lg border border-slate-800 bg-navy-950 p-4"
               >
                 <div>
                   <h3 className="text-sm font-semibold text-white">{resource.name}</h3>
@@ -64,7 +64,7 @@ export function SettingsPrivacyPage() {
                   href={resource.href}
                   target={resource.href.startsWith("http") ? "_blank" : undefined}
                   rel={resource.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                  className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-sky-400 hover:text-sky-300"
+                  className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-teal-400 hover:text-teal-300"
                 >
                   {resource.label}
                   {resource.href.startsWith("http") && (
@@ -76,10 +76,10 @@ export function SettingsPrivacyPage() {
           </div>
         </Card>
 
-        <Card className="border-sky-500/20">
+        <Card className="border-slate-800 border-l-2 border-l-teal-400">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-500/25 bg-sky-500/10 text-sky-300">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-teal-500/30 bg-teal-500/10 text-teal-300">
                 <UserCheck className="h-5 w-5" aria-hidden="true" />
               </div>
               <div>
@@ -93,12 +93,12 @@ export function SettingsPrivacyPage() {
                 </p>
                 <div className="mt-3 flex flex-wrap gap-3 text-xs font-semibold">
                   {user ? (
-                    <Link to="/history" className="text-sky-400 hover:text-sky-300">
+                    <Link to="/history" className="text-teal-400 hover:text-teal-300">
                       Open Scan History
                     </Link>
                   ) : (
                     <>
-                      <Link to="/login" className="text-sky-400 hover:text-sky-300">
+                      <Link to="/login" className="text-teal-400 hover:text-teal-300">
                         Sign In
                       </Link>
                       <Link to="/signup" className="text-slate-300 hover:text-white">

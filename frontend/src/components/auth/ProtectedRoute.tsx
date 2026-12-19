@@ -22,7 +22,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
         role="status"
         aria-live="polite"
       >
-        <Loader2 className="h-8 w-8 animate-spin text-sky-400" aria-hidden="true" />
+        <Loader2 className="h-8 w-8 animate-spin text-teal-400" aria-hidden="true" />
         <p className="mt-3 text-sm font-medium text-slate-300">Checking your session…</p>
       </div>
     );

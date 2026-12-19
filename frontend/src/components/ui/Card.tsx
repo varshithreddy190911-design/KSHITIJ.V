@@ -13,9 +13,9 @@ export function Card({
 }: CardProps) {
   return (
     <div
-      className={`rounded-2xl border border-blue-500/15 bg-navy-900/80 p-5 backdrop-blur-sm sm:p-6 ${
+      className={`pg-panel-accent rounded-xl border border-slate-800/90 bg-navy-900 p-5 sm:p-6 ${
         hoverable
-          ? "transition-colors duration-200 hover:border-blue-400/35 hover:bg-navy-850/90"
+          ? "transition-colors duration-150 hover:border-teal-500/45 hover:bg-navy-850"
           : ""
       } ${className}`}
       {...props}

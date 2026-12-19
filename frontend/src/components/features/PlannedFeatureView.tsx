@@ -26,13 +26,13 @@ export function PlannedFeatureView({
 }: PlannedFeatureViewProps) {
   return (
     <AppShell title={title} subtitle={subtitle}>
-      <div className="space-y-6">
-        <Card className="border-sky-500/25 bg-gradient-to-br from-navy-900 to-navy-850">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-sky-400/30 bg-sky-500/10 text-sky-300">
-              <Icon className="h-6 w-6" aria-hidden="true" />
+      <div className="space-y-4">
+        <Card className="border-slate-800 border-l-2 border-l-teal-400 bg-navy-900">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-teal-500/30 bg-teal-500/10 text-teal-300">
+              <Icon className="h-5 w-5" aria-hidden="true" />
             </div>
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="planned">
                   <Clock className="h-3 w-3" aria-hidden="true" />
@@ -40,7 +40,7 @@ export function PlannedFeatureView({
                 </Badge>
                 <Badge variant="neutral">Not Yet Implemented</Badge>
               </div>
-              <h2 className="text-xl font-bold text-white">{title}</h2>
+              <h2 className="text-lg font-bold text-white">{title}</h2>
               <p className="max-w-2xl text-sm leading-relaxed text-slate-300">
                 {description}
               </p>
@@ -52,15 +52,15 @@ export function PlannedFeatureView({
           </div>
         </Card>
 
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           <Card>
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-sky-300">
+            <h3 className="border-b border-slate-800/80 pb-2.5 font-mono text-xs font-semibold uppercase tracking-widest text-teal-300">
               Planned Capabilities
             </h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-slate-300">
+            <ul className="mt-3.5 space-y-2.5 text-sm text-slate-300">
               {plannedCapabilities.map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-400" />
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-400" />
                   <span>{item}</span>
                 </li>
               ))}
@@ -68,14 +68,14 @@ export function PlannedFeatureView({
           </Card>
 
           <Card>
-            <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-emerald-300">
-              <Lock className="h-4 w-4" aria-hidden="true" />
+            <h3 className="flex items-center gap-2 border-b border-slate-800/80 pb-2.5 font-mono text-xs font-semibold uppercase tracking-widest text-emerald-300">
+              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
               Security &amp; Privacy Guardrails
             </h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-slate-300">
+            <ul className="mt-3.5 space-y-2.5 text-sm text-slate-300">
               {securityNotes.map((note) => (
                 <li key={note} className="flex items-start gap-2.5">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
                   <span>{note}</span>
                 </li>
               ))}
@@ -86,7 +86,7 @@ export function PlannedFeatureView({
         <div>
           <Link
             to="/dashboard"
-            className="inline-flex items-center gap-2 text-sm font-medium text-sky-400 hover:text-sky-300"
+            className="inline-flex items-center gap-2 font-mono text-xs font-medium text-teal-400 hover:text-teal-300 sm:text-sm"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back to Dashboard

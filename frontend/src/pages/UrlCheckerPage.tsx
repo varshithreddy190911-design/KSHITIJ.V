@@ -11,7 +11,6 @@ import { UrlResultsPanel } from "../components/features/url/UrlResultsPanel";
 import { AppShell } from "../components/layout/AppShell";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
-import { Card } from "../components/ui/Card";
 import { ApiError, checkUrl } from "../services/api";
 import type { UrlCheckResponse } from "../types/api";
 
@@ -117,38 +116,101 @@ export function UrlCheckerPage() {
   return (
     <AppShell
       title="URL Intelligence Checker"
-      subtitle="Phase 4 — Zero-fetch structural inspection (stateless, never opens or visits links)."
+      subtitle="Zero-fetch structural inspection · Never opens, resolves, or visits links"
     >
-      <div className="space-y-6">
-        <Card className="border-sky-500/30 bg-sky-500/5">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
-              <Link2 className="mt-0.5 h-5 w-5 shrink-0 text-sky-300" aria-hidden="true" />
-              <div className="text-xs leading-relaxed text-slate-200 sm:text-sm">
-                <p className="font-semibold text-sky-200">
-                  Zero-Fetch SSRF-Safe Inspection (No Account Required)
-                </p>
-                <p className="mt-0.5 text-slate-300">
-                  Submitted URLs are parsed structurally on the backend and are{" "}
-                  <span className="font-medium text-white">never opened, fetched, or followed</span>.
-                  External threat-intelligence lookups stay disabled unless configured on the
-                  server and explicitly consented below.
-                </p>
-              </div>
-            </div>
-            <Badge variant="warning" className="self-start sm:self-center">
-              HEURISTIC DEFAULT
-            </Badge>
+      <div className="space-y-4">
+        {/* Slim SSRF-safe telemetry strip */}
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 border-l-2 border-l-teal-400 bg-navy-900 px-4 py-2.5 text-xs">
+          <div className="flex flex-wrap items-center gap-2.5 text-slate-300">
+            <Link2 className="h-3.5 w-3.5 shrink-0 text-teal-400" aria-hidden="true" />
+            <span className="font-semibold text-white">
+              Zero-Fetch SSRF-Safe Inspection (No Account Required)
+            </span>
+            <span className="hidden text-slate-500 sm:inline">—</span>
+            <span className="text-slate-400">
+              Parsed strictly as text. External lookups stay disabled unless configured and opted in.
+            </span>
           </div>
-        </Card>
+          <Badge variant="info">HEURISTIC DEFAULT</Badge>
+        </div>
 
-        <Card>
-          <form onSubmit={handleSubmit} noValidate className="space-y-5">
-            <div>
-              <span className="block text-xs font-medium text-slate-400">
-                Try safe examples (never fetched):
-              </span>
-              <div className="mt-2 flex flex-wrap gap-2">
+        {/* 2-Column Zero-Fetch URL Workbench */}
+        <form onSubmit={handleSubmit} noValidate>
+          <div className="grid gap-4 md:grid-cols-12 md:items-start">
+            {/* Left col: URL Command Input Terminal */}
+            <div className="min-w-0 overflow-hidden rounded-lg border border-slate-800 bg-navy-900 md:col-span-7 xl:col-span-8">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-navy-950/60 px-4 py-2.5">
+                <label
+                  htmlFor="url-check-input"
+                  className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-200"
+                >
+                  Suspicious URL
+                </label>
+                <div className="flex items-center gap-3">
+                  <span
+                    className={`font-mono text-[11px] tabular-nums ${
+                      isOverLimit ? "font-semibold text-rose-400" : "text-slate-500"
+                    }`}
+                  >
+                    {charCount.toLocaleString()} / {MAX_URL_LENGTH.toLocaleString()}
+                  </span>
+                  {urlInput && (
+                    <button
+                      type="button"
+                      onClick={handleClear}
+                      className="inline-flex cursor-pointer items-center gap-1 font-mono text-[11px] text-slate-400 hover:text-rose-300"
+                      aria-label="Clear URL"
+                    >
+                      <Trash2 className="h-3 w-3" aria-hidden="true" />
+                      Clear
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="p-4">
+                <input
+                  id="url-check-input"
+                  name="url"
+                  type="text"
+                  inputMode="url"
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={urlInput}
+                  onChange={(e) => {
+                    setUrlInput(e.target.value);
+                    if (validationError) setValidationError(null);
+                  }}
+                  placeholder="https://example.com/suspicious-link"
+                  className="w-full rounded-md border border-slate-700 bg-navy-950 px-3.5 py-3 font-mono text-sm text-slate-100 placeholder:text-slate-500 focus:border-teal-400 focus:outline-none focus:ring-1 focus:ring-teal-500/40"
+                />
+
+                <div className="mt-4 grid gap-2 sm:grid-cols-3">
+                  <div className="rounded-md border border-slate-800 bg-navy-950/70 px-3 py-2">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                      Allowed Schemes
+                    </p>
+                    <p className="mt-0.5 font-mono text-xs text-teal-300">http:// · https://</p>
+                  </div>
+                  <div className="rounded-md border border-slate-800 bg-navy-950/70 px-3 py-2">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                      SSRF Defense
+                    </p>
+                    <p className="mt-0.5 font-mono text-xs text-emerald-300">Zero DNS / HTTP</p>
+                  </div>
+                  <div className="rounded-md border border-slate-800 bg-navy-950/70 px-3 py-2">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                      Log Privacy
+                    </p>
+                    <p className="mt-0.5 font-mono text-xs text-slate-300">Params Redacted</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 border-t border-slate-800 bg-navy-950/50 px-4 py-2.5">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                  Safe examples:
+                </span>
                 {SAMPLE_URLS.map((sample) => (
                   <button
                     key={sample.label}
@@ -158,7 +220,7 @@ export function UrlCheckerPage() {
                       setValidationError(null);
                       setApiError(null);
                     }}
-                    className="cursor-pointer rounded-lg border border-slate-700 bg-navy-950/60 px-2.5 py-1 text-xs text-sky-300 transition-colors hover:border-sky-400/40 hover:bg-navy-850"
+                    className="cursor-pointer rounded border border-slate-700/80 bg-navy-900 px-2 py-0.5 font-mono text-[11px] text-teal-300 transition-colors hover:border-teal-500/50 hover:bg-navy-850"
                   >
                     + {sample.label}
                   </button>
@@ -166,132 +228,90 @@ export function UrlCheckerPage() {
               </div>
             </div>
 
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <label htmlFor="url-check-input" className="text-sm font-semibold text-white">
-                  Suspicious URL
-                </label>
-                <div className="flex items-center gap-3">
-                  <span
-                    className={`font-mono text-xs ${
-                      isOverLimit ? "font-semibold text-rose-400" : "text-slate-400"
-                    }`}
-                  >
-                    {charCount.toLocaleString()} / {MAX_URL_LENGTH.toLocaleString()}
-                  </span>
-                  {urlInput && (
-                    <button
-                      type="button"
-                      onClick={handleClear}
-                      className="inline-flex cursor-pointer items-center gap-1 text-xs text-slate-400 hover:text-rose-300"
-                      aria-label="Clear URL"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      Clear
-                    </button>
-                  )}
-                </div>
+            {/* Right col: Inspection & Third-Party Sharing Controls */}
+            <aside className="min-w-0 flex flex-col gap-3 rounded-lg border border-slate-800 bg-navy-900 p-4 md:col-span-5 xl:col-span-4">
+              <div className="border-b border-slate-800 pb-2.5">
+                <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-white">
+                  Inspection Controls
+                </h2>
               </div>
 
-              <input
-                id="url-check-input"
-                name="url"
-                type="text"
-                inputMode="url"
-                autoComplete="off"
-                spellCheck={false}
-                value={urlInput}
-                onChange={(e) => {
-                  setUrlInput(e.target.value);
-                  if (validationError) setValidationError(null);
-                }}
-                placeholder="https://example.com/suspicious-link"
-                className="mt-2 w-full rounded-xl border border-blue-500/25 bg-navy-950/90 px-4 py-3 font-mono text-sm text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30"
-              />
-            </div>
-
-            {/* Two separate explicit consent checkboxes (both unchecked by default) */}
-            <div className="space-y-3">
-              <label
-                htmlFor="url-consent-checkbox"
-                className="flex cursor-pointer items-start gap-3 rounded-xl border border-blue-500/20 bg-navy-950/70 p-3.5 text-xs leading-relaxed text-slate-300 transition-colors hover:border-blue-400/35"
-              >
-                <input
-                  id="url-consent-checkbox"
-                  type="checkbox"
-                  checked={consent}
-                  onChange={(e) => {
-                    setConsent(e.target.checked);
-                    if (validationError) setValidationError(null);
-                  }}
-                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-500 accent-sky-500"
-                />
-                <span>
-                  <strong className="text-white">I consent</strong> to PhishGuard inspecting this
-                  URL statelessly using offline heuristics (required). Avoid pasting URLs that
-                  contain personal passwords, tokens, or OTPs.
-                </span>
-              </label>
-
-              <label
-                htmlFor="url-external-consent-checkbox"
-                className="flex cursor-pointer items-start gap-3 rounded-xl border border-amber-500/25 bg-amber-500/5 p-3.5 text-xs leading-relaxed text-slate-300 transition-colors hover:border-amber-400/40"
-              >
-                <input
-                  id="url-external-consent-checkbox"
-                  type="checkbox"
-                  checked={externalConsent}
-                  onChange={(e) => setExternalConsent(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-500 accent-amber-500"
-                />
-                <span>
-                  <strong className="text-amber-200">
-                    Optional — allow third-party threat-intelligence lookup
-                  </strong>
-                  : Enabling this sends the submitted URL to external providers (Google Safe
-                  Browsing and VirusTotal) if configured on the backend. Private/internal addresses
-                  are never sent.
-                </span>
-              </label>
-            </div>
-
-            {validationError && (
-              <div
-                role="alert"
-                className="flex items-start gap-2.5 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-200 sm:text-sm"
-              >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{validationError}</span>
-              </div>
-            )}
-
-            {apiError && (
-              <div
-                role="alert"
-                className="flex flex-col justify-between gap-3 rounded-xl border border-rose-500/35 bg-rose-500/10 p-3.5 text-xs text-rose-100 sm:flex-row sm:items-center sm:text-sm"
-              >
-                <div className="flex items-start gap-2.5">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" aria-hidden="true" />
-                  <span>{apiError}</span>
-                </div>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => void runCheck()}
-                  disabled={isLoading}
+              <div className="space-y-2">
+                <label
+                  htmlFor="url-consent-checkbox"
+                  className="flex cursor-pointer items-start gap-2.5 rounded-md border border-slate-700 bg-navy-950 p-2.5 text-[11px] leading-relaxed text-slate-300 transition-colors hover:border-teal-500/45"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  Retry
-                </Button>
-              </div>
-            )}
+                  <input
+                    id="url-consent-checkbox"
+                    type="checkbox"
+                    checked={consent}
+                    onChange={(e) => {
+                      setConsent(e.target.checked);
+                      if (validationError) setValidationError(null);
+                    }}
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-slate-500 accent-teal-500"
+                  />
+                  <span>
+                    <strong className="text-white">I consent</strong> to PhishGuard inspecting this
+                    URL statelessly using offline heuristics (required). Avoid pasting URLs with
+                    personal tokens or OTPs.
+                  </span>
+                </label>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <p className="text-xs text-slate-400">
-                Stateless check · Not stored in Scan History · Sensitive query params redacted in
-                logs.
-              </p>
-              <Button type="submit" size="lg" disabled={isLoading}>
+                <label
+                  htmlFor="url-external-consent-checkbox"
+                  className="flex cursor-pointer items-start gap-2.5 rounded-md border border-amber-500/30 bg-amber-500/5 p-2.5 text-[11px] leading-relaxed text-slate-300 transition-colors hover:border-amber-400/50"
+                >
+                  <input
+                    id="url-external-consent-checkbox"
+                    type="checkbox"
+                    checked={externalConsent}
+                    onChange={(e) => setExternalConsent(e.target.checked)}
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-slate-500 accent-amber-500"
+                  />
+                  <span>
+                    <strong className="text-amber-200">
+                      Optional — allow third-party threat-intelligence lookup
+                    </strong>
+                    : Sends the URL to Google Safe Browsing / VirusTotal if configured. Private
+                    addresses are never sent.
+                  </span>
+                </label>
+              </div>
+
+              {validationError && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs text-amber-200"
+                >
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{validationError}</span>
+                </div>
+              )}
+
+              {apiError && (
+                <div
+                  role="alert"
+                  className="space-y-2 rounded-md border border-rose-500/40 bg-rose-500/10 p-2.5 text-xs text-rose-100"
+                >
+                  <div className="flex items-start gap-2">
+                    <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-300" aria-hidden="true" />
+                    <span>{apiError}</span>
+                  </div>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => void runCheck()}
+                    disabled={isLoading}
+                    className="w-full"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Retry
+                  </Button>
+                </div>
+              )}
+
+              <Button type="submit" size="lg" disabled={isLoading} className="w-full">
                 {isLoading ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -304,9 +324,13 @@ export function UrlCheckerPage() {
                   </>
                 )}
               </Button>
-            </div>
-          </form>
-        </Card>
+
+              <p className="text-center font-mono text-[10px] text-slate-500">
+                Stateless check · Not saved in history
+              </p>
+            </aside>
+          </div>
+        </form>
 
         {result && (
           <div ref={resultsRef}>
