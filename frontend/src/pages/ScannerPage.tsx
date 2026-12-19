@@ -1,5 +1,7 @@
 import {
   AlertCircle,
+  BookmarkCheck,
+  CheckCircle2,
   Fingerprint,
   Loader2,
   RotateCcw,
@@ -8,13 +10,15 @@ import {
   Trash2,
 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { ScanResultsPanel } from "../components/features/scanner/ScanResultsPanel";
 import { AppShell } from "../components/layout/AppShell";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
+import { useAuth } from "../context/AuthContext";
 import { ApiError, scanMessage } from "../services/api";
+import { saveScanToHistory } from "../services/scanHistory";
 import type { MessageType, ScanResponse } from "../types/api";
 
 const MAX_LENGTH = 10_000;
@@ -48,16 +52,30 @@ const SAMPLE_MESSAGES: { label: string; type: MessageType; text: string }[] = [
   },
 ];
 
+type SaveState =
+  | { status: "idle" }
+  | { status: "saving" }
+  | { status: "saved"; id: string }
+  | { status: "error"; message: string };
+
 export function ScannerPage() {
+  const { user } = useAuth();
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState<MessageType>("auto");
   const [language, setLanguage] = useState("en");
   const [consent, setConsent] = useState(false);
+  const [saveToHistory, setSaveToHistory] = useState(false);
 
   const [isLoading, setIsLoading] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
-  const [result, setResult] = useState<{ text: string; data: ScanResponse } | null>(null);
+  const [result, setResult] = useState<{
+    text: string;
+    messageType: MessageType;
+    language: string;
+    data: ScanResponse;
+  } | null>(null);
+  const [saveState, setSaveState] = useState<SaveState>({ status: "idle" });
 
   const location = useLocation();
   const resultsRef = useRef<HTMLDivElement | null>(null);
@@ -71,9 +89,39 @@ export function ScannerPage() {
     }
   }, [location.hash]);
 
+  async function persistScan(
+    scanText: string,
+    scanType: MessageType,
+    scanLanguage: string,
+    scanData: ScanResponse,
+  ) {
+    if (!user?.id || !consent) return;
+    setSaveState({ status: "saving" });
+    try {
+      const saved = await saveScanToHistory({
+        userId: user.id,
+        message: scanText,
+        messageType: scanType,
+        language: scanLanguage,
+        consent: true,
+        result: scanData,
+      });
+      setSaveState({ status: "saved", id: saved.id });
+    } catch (err) {
+      setSaveState({
+        status: "error",
+        message:
+          err instanceof Error
+            ? err.message
+            : "Scan finished, but could not be saved to Scan History.",
+      });
+    }
+  }
+
   async function runScan() {
     setApiError(null);
     setValidationError(null);
+    setSaveState({ status: "idle" });
 
     const trimmed = message.trim();
     if (!trimmed) {
@@ -99,7 +147,10 @@ export function ScannerPage() {
         message_type: messageType,
         consent,
       });
-      setResult({ text: trimmed, data });
+      setResult({ text: trimmed, messageType, language, data });
+      if (user && consent && saveToHistory) {
+        void persistScan(trimmed, messageType, language, data);
+      }
       setTimeout(() => {
         resultsRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
       }, 50);
@@ -131,6 +182,7 @@ export function ScannerPage() {
   function handleClear() {
     setMessage("");
     setResult(null);
+    setSaveState({ status: "idle" });
     setValidationError(null);
     setApiError(null);
   }
@@ -283,7 +335,7 @@ export function ScannerPage() {
                 </select>
               </div>
 
-              <div className="sm:col-span-8">
+              <div className="space-y-2.5 sm:col-span-8">
                 <label
                   htmlFor="scan-consent-checkbox"
                   className="flex cursor-pointer items-start gap-3 rounded-xl border border-blue-500/20 bg-navy-950/70 p-3.5 text-xs leading-relaxed text-slate-300 transition-colors hover:border-blue-400/35"
@@ -300,10 +352,38 @@ export function ScannerPage() {
                   />
                   <span>
                     <strong className="text-white">I consent</strong> to PhishGuard analyzing this
-                    message statelessly. Avoid pasting unnecessary personal data like passwords,
-                    OTPs, or full card numbers.
+                    message. Avoid pasting unnecessary personal data like passwords, OTPs, or full
+                    card numbers.
                   </span>
                 </label>
+
+                {user ? (
+                  <label
+                    htmlFor="scan-save-history-checkbox"
+                    className="flex cursor-pointer items-start gap-3 rounded-xl border border-blue-500/15 bg-navy-950/50 p-3 text-xs leading-relaxed text-slate-300 transition-colors hover:border-blue-400/30"
+                  >
+                    <input
+                      id="scan-save-history-checkbox"
+                      type="checkbox"
+                      checked={saveToHistory}
+                      onChange={(e) => setSaveToHistory(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-500 accent-sky-500"
+                    />
+                    <span>
+                      <strong className="text-sky-200">Save to my private Scan History</strong>{" "}
+                      (optional). Only your account can view or delete saved records via Row Level
+                      Security.
+                    </span>
+                  </label>
+                ) : (
+                  <p className="px-1 text-xs text-slate-400">
+                    Not saved — stateless mode.{" "}
+                    <Link to="/login" className="font-semibold text-sky-400 hover:underline">
+                      Sign in
+                    </Link>{" "}
+                    to optionally save scans to your private history.
+                  </p>
+                )}
               </div>
             </div>
 
@@ -342,7 +422,9 @@ export function ScannerPage() {
             {/* Submit button */}
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
               <p className="text-xs text-slate-400">
-                Stateless check · No database storage · Links are never fetched.
+                {user && saveToHistory
+                  ? "Saves to your private RLS-protected history · Links are never fetched."
+                  : "Stateless check · Not stored unless you opt in · Links are never fetched."}
               </p>
               <Button type="submit" size="lg" disabled={isLoading}>
                 {isLoading ? (
@@ -361,9 +443,62 @@ export function ScannerPage() {
           </form>
         </Card>
 
-        {/* Results Panel */}
+        {/* Results Panel + optional save feedback */}
         {result && (
-          <div ref={resultsRef}>
+          <div ref={resultsRef} className="space-y-4">
+            {saveState.status === "saving" && (
+              <Card className="border-sky-500/30 bg-sky-500/10 py-3.5">
+                <div className="flex items-center gap-2.5 text-xs text-sky-100 sm:text-sm">
+                  <Loader2 className="h-4 w-4 animate-spin text-sky-300" aria-hidden="true" />
+                  Saving scan result to your private history…
+                </div>
+              </Card>
+            )}
+
+            {saveState.status === "saved" && (
+              <Card className="border-emerald-500/35 bg-emerald-500/10 py-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-emerald-100 sm:text-sm">
+                  <span className="inline-flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
+                    Saved to your private Scan History.
+                  </span>
+                  <Link
+                    to={`/history/${saveState.id}`}
+                    className="inline-flex items-center gap-1.5 font-semibold text-emerald-200 hover:text-white hover:underline"
+                  >
+                    <BookmarkCheck className="h-4 w-4" aria-hidden="true" />
+                    View in History
+                  </Link>
+                </div>
+              </Card>
+            )}
+
+            {saveState.status === "error" && (
+              <Card className="border-rose-500/35 bg-rose-500/10 py-3.5" role="alert">
+                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                  <div className="flex items-start gap-2.5 text-xs text-rose-100 sm:text-sm">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" aria-hidden="true" />
+                    <span>{saveState.message}</span>
+                  </div>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() =>
+                      void persistScan(
+                        result.text,
+                        result.messageType,
+                        result.language,
+                        result.data,
+                      )
+                    }
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Retry Save
+                  </Button>
+                </div>
+              </Card>
+            )}
+
             <ScanResultsPanel message={result.text} result={result.data} />
           </div>
         )}

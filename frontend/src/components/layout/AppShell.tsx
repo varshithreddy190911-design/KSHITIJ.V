@@ -1,7 +1,8 @@
-import { Home, Menu, X } from "lucide-react";
+import { Home, LogIn, LogOut, Menu, User, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { APP_NAV_ITEMS } from "../../config/navigation";
+import { useAuth } from "../../context/AuthContext";
 import { Badge } from "../ui/Badge";
 import { BrandLogo } from "./BrandLogo";
 
@@ -13,6 +14,20 @@ interface AppShellProps {
 
 export function AppShell({ title, subtitle, children }: AppShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+
+  async function handleSignOut() {
+    setLoggingOut(true);
+    try {
+      await signOut();
+      setSidebarOpen(false);
+      navigate("/login");
+    } finally {
+      setLoggingOut(false);
+    }
+  }
 
   const renderNavLinks = (onNavigate?: () => void) => (
     <nav className="flex flex-col gap-1" aria-label="Workspace navigation">
@@ -84,14 +99,44 @@ export function AppShell({ title, subtitle, children }: AppShellProps) {
           {renderNavLinks(() => setSidebarOpen(false))}
         </div>
 
-        <div className="border-t border-blue-500/15 p-4">
+        <div className="space-y-3 border-t border-blue-500/15 p-4">
+          {/* Account status / logout */}
+          {user ? (
+            <div className="rounded-xl border border-blue-500/20 bg-navy-950/90 p-3">
+              <div className="flex items-center gap-2 text-xs text-slate-200">
+                <User className="h-3.5 w-3.5 shrink-0 text-sky-400" aria-hidden="true" />
+                <span className="truncate font-medium" title={user.email ?? undefined}>
+                  {user.email}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => void handleSignOut()}
+                disabled={loggingOut}
+                className="mt-2.5 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-navy-900 px-3 py-1.5 text-xs font-semibold text-slate-200 transition-colors hover:border-rose-400/40 hover:text-rose-200 disabled:opacity-50"
+              >
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                {loggingOut ? "Signing out…" : "Log Out"}
+              </button>
+            </div>
+          ) : (
+            <Link
+              to="/login"
+              onClick={() => setSidebarOpen(false)}
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-blue-400/30 bg-blue-500/10 px-3 py-2 text-xs font-semibold text-sky-200 transition-colors hover:bg-blue-500/20"
+            >
+              <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+              Sign In / Create Account
+            </Link>
+          )}
+
           <div className="rounded-xl border border-blue-500/20 bg-navy-950/80 p-3.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-white">Phase 2 · Mock Mode</span>
-              <Badge variant="warning">v0.2.0</Badge>
+              <span className="text-xs font-semibold text-white">Phase 4 · Active</span>
+              <Badge variant="warning">Heuristic</Badge>
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
-              Items marked <span className="font-mono text-slate-300">P4–P7</span> are planned for
+              Items marked <span className="font-mono text-slate-300">P5–P7</span> are planned for
               upcoming phases and clearly labeled.
             </p>
             <Link

@@ -16,6 +16,7 @@ export type MessageType =
 export type SubsystemStatus =
   | "ok"
   | "mock_mode"
+  | "heuristic_only"
   | "planned_phase_2"
   | "planned_phase_3"
   | "planned_phase_4"
@@ -44,7 +45,7 @@ export interface FeatureStatus {
   id: string;
   name: string;
   phase: number;
-  status: "implemented" | "mock_mode" | "planned";
+  status: "implemented" | "mock_mode" | "heuristic_only" | "planned";
   summary: string;
 }
 
@@ -93,5 +94,72 @@ export interface ScanResponse {
   confidence: ConfidenceLevel;
   limitations: string[];
   prompt_injection_detected: boolean;
+  disclaimer: string;
+}
+
+export type UrlAnalysisMode = "heuristic_only" | "hybrid";
+export type ThreatIntelStatus =
+  | "disabled"
+  | "unconfigured"
+  | "consent_required"
+  | "skipped_private_target"
+  | "clean"
+  | "flagged"
+  | "error";
+
+export interface UrlCheckRequest {
+  url: string;
+  consent: boolean;
+  external_lookup_consent: boolean;
+}
+
+export interface UrlComponents {
+  scheme: string;
+  hostname: string;
+  port: number | null;
+  path: string;
+  query_param_count: number;
+  has_fragment: boolean;
+  has_userinfo: boolean;
+  is_https: boolean;
+  is_ip_literal: boolean;
+  is_private_or_reserved_ip: boolean;
+  is_punycode: boolean;
+  has_non_ascii_host: boolean;
+  subdomain_depth: number;
+  is_shortener: boolean;
+  url_length: number;
+}
+
+export interface UrlIndicator {
+  id: string;
+  title: string;
+  severity: SeverityLevel;
+  category: string;
+  evidence: string;
+  explanation: string;
+}
+
+export interface ThreatIntelProviderResult {
+  provider: "google_safe_browsing" | "virustotal";
+  display_name: string;
+  status: ThreatIntelStatus;
+  summary: string;
+  details: string[];
+}
+
+export interface UrlCheckResponse {
+  submitted_url: string;
+  defanged_url: string;
+  analysis_mode: UrlAnalysisMode;
+  risk_score: number;
+  risk_level: RiskLevel;
+  risk_label: string;
+  summary: string;
+  components: UrlComponents;
+  indicators: UrlIndicator[];
+  threat_intelligence: ThreatIntelProviderResult[];
+  recommended_actions: string[];
+  limitations: string[];
   disclaimer: string;
 }

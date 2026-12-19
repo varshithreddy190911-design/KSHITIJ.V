@@ -46,10 +46,12 @@ const CAPABILITIES = [
   {
     icon: Link2,
     title: "URL Intelligence",
-    badge: "Planned · Phase 4",
-    status: "planned" as const,
+    badge: "Heuristic · P4",
+    status: "active" as const,
+    to: "/url-checker",
+    cta: "Inspect a URL",
     description:
-      "Inspect suspicious links using structure checks and threat intelligence APIs without exposing the backend to SSRF risks.",
+      "Inspect suspicious links using zero-fetch structural checks and optional backend-only threat intelligence APIs (disabled by default).",
   },
   {
     icon: Image,
@@ -79,9 +81,9 @@ const CAPABILITIES = [
 
 const ROADMAP = [
   { phase: "Phase 1", title: "Foundation & Security Shell", status: "Completed" },
-  { phase: "Phase 2", title: "Core Scanner & Scam DNA (Mock)", status: "Active" },
-  { phase: "Phase 3", title: "Accounts, Auth & History", status: "Planned" },
-  { phase: "Phase 4", title: "URL Threat Intelligence", status: "Planned" },
+  { phase: "Phase 2", title: "Core Scanner & Scam DNA (Mock)", status: "Completed" },
+  { phase: "Phase 3", title: "Accounts, Auth & History (RLS)", status: "Completed" },
+  { phase: "Phase 4", title: "URL Intelligence (Zero-Fetch)", status: "Active" },
   { phase: "Phase 5", title: "Screenshot Scanner (OCR)", status: "Planned" },
   { phase: "Phase 6", title: "CrowdShield Community", status: "Planned" },
   { phase: "Phase 7", title: "Multilingual & Scam Academy", status: "Planned" },

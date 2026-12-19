@@ -75,6 +75,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         max_requests=app_settings.scan_rate_limit_requests,
         window_seconds=app_settings.scan_rate_limit_window_seconds,
     )
+    app.state.url_rate_limiter = SlidingWindowRateLimiter(
+        max_requests=app_settings.url_check_rate_limit_requests,
+        window_seconds=app_settings.url_check_rate_limit_window_seconds,
+    )
     app.dependency_overrides[get_settings] = lambda: app_settings
 
     # Order matters: outermost middleware runs first on requests, last on responses.

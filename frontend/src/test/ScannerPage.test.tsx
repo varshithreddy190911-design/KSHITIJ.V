@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { AuthProvider } from "../context/AuthContext";
 import { ScannerPage } from "../pages/ScannerPage";
 import type { ScanResponse } from "../types/api";
 
@@ -63,7 +64,9 @@ const MOCK_HIGH_RISK_RESPONSE: ScanResponse = {
 function renderScanner() {
   return render(
     <MemoryRouter initialEntries={["/scanner"]}>
-      <ScannerPage />
+      <AuthProvider>
+        <ScannerPage />
+      </AuthProvider>
     </MemoryRouter>,
   );
 }

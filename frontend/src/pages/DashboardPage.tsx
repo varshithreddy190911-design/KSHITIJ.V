@@ -12,22 +12,22 @@ export function DashboardPage() {
   return (
     <AppShell
       title="Security Dashboard"
-      subtitle="Phase 2 — Core Scam Scanner (Mock Mode), live API connectivity, and roadmap overview."
+      subtitle="Phase 4 — Authenticated workspace, Mock Scanner, Scan History (RLS), and Zero-Fetch URL Intelligence."
     >
       <div className="space-y-6">
         {/* Live backend status */}
         <ApiStatusBanner />
 
-        {/* Phase 2 summary metrics (strictly real project state, zero fake scan stats) */}
+        {/* Phase 4 summary metrics (strictly real project state, zero fake scan stats) */}
         <div className="grid gap-4 sm:grid-cols-3">
           <Card>
             <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-slate-400">
               <CheckCircle2 className="h-4 w-4 text-emerald-400" aria-hidden="true" />
               Current Milestone
             </div>
-            <p className="mt-2 text-2xl font-bold text-white">Phase 2</p>
+            <p className="mt-2 text-2xl font-bold text-white">Phase 4</p>
             <p className="mt-1 text-xs text-slate-400">
-              Stateless Universal Scanner &amp; Scam DNA in offline Mock Mode.
+              Zero-fetch URL Intelligence with optional gated threat-intel APIs.
             </p>
           </Card>
 
@@ -36,9 +36,9 @@ export function DashboardPage() {
               <Clock className="h-4 w-4 text-sky-400" aria-hidden="true" />
               Next Milestone
             </div>
-            <p className="mt-2 text-2xl font-bold text-white">Phase 3</p>
+            <p className="mt-2 text-2xl font-bold text-white">Phase 5</p>
             <p className="mt-1 text-xs text-slate-400">
-              Accounts, authentication &amp; optional scan history (Supabase).
+              Screenshot Scanner (validated upload &amp; OCR text extraction).
             </p>
           </Card>
 
@@ -47,9 +47,13 @@ export function DashboardPage() {
               <Lock className="h-4 w-4 text-blue-400" aria-hidden="true" />
               Data Storage
             </div>
-            <p className="mt-2 text-2xl font-bold text-white">Stateless</p>
+            <p className="mt-2 text-2xl font-bold text-white">Opt-In RLS</p>
             <p className="mt-1 text-xs text-slate-400">
-              No messages stored yet. Accounts &amp; history arrive in Phase 3.
+              Stateless by default. Saves only with explicit consent to{" "}
+              <Link to="/history" className="font-medium text-sky-400 hover:underline">
+                Scan History
+              </Link>
+              .
             </p>
           </Card>
         </div>

@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   BookOpen,
+  History,
   Image,
   LayoutDashboard,
   Link2,
@@ -41,12 +42,20 @@ export const APP_NAV_ITEMS: NavItem[] = [
     shortDescription: "Analyze suspicious SMS, WhatsApp, email, job offers, and payment alerts (Mock Mode).",
   },
   {
+    label: "Scan History",
+    to: "/history",
+    icon: History,
+    phase: 3,
+    status: "active",
+    shortDescription: "View or delete scans you explicitly consented to save privately.",
+  },
+  {
     label: "URL Checker",
     to: "/url-checker",
     icon: Link2,
     phase: 4,
-    status: "planned",
-    shortDescription: "Inspect suspicious links with SSRF-safe domain and threat checks.",
+    status: "active",
+    shortDescription: "Zero-fetch URL structure inspection (optional threat intel disabled by default).",
   },
   {
     label: "Screenshot Scanner",

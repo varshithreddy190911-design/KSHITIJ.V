@@ -1,11 +1,25 @@
-import { ArrowRight, Menu, X } from "lucide-react";
+import { ArrowRight, LogOut, Menu, X } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Badge } from "../ui/Badge";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import { BrandLogo } from "./BrandLogo";
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+
+  async function handleSignOut() {
+    setLoggingOut(true);
+    try {
+      await signOut();
+      setMobileOpen(false);
+      navigate("/");
+    } finally {
+      setLoggingOut(false);
+    }
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-blue-500/15 bg-navy-950/85 backdrop-blur-md">
@@ -18,11 +32,11 @@ export function Navbar() {
           <Link to="/scanner" className="font-semibold text-sky-300 transition-colors hover:text-white">
             Scanner
           </Link>
+          <Link to="/url-checker" className="font-semibold text-sky-300 transition-colors hover:text-white">
+            URL Checker
+          </Link>
           <a href="#capabilities" className="transition-colors hover:text-white">
             Capabilities
-          </a>
-          <a href="#scam-dna" className="transition-colors hover:text-white">
-            Scam DNA
           </a>
           <a href="#roadmap" className="transition-colors hover:text-white">
             Roadmap
@@ -33,14 +47,42 @@ export function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
-          <Badge variant="warning">Phase 2 · Mock Mode</Badge>
-          <Link
-            to="/dashboard"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-blue-900/40 transition-all hover:from-blue-500 hover:to-sky-400"
-          >
-            Open Dashboard
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          {user ? (
+            <>
+              <button
+                type="button"
+                onClick={() => void handleSignOut()}
+                disabled={loggingOut}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-700 bg-navy-900 px-3 py-2 text-xs font-semibold text-slate-200 hover:border-slate-500 hover:text-white disabled:opacity-50"
+              >
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                {loggingOut ? "Signing out…" : "Log Out"}
+              </button>
+              <Link
+                to="/dashboard"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-blue-900/40 transition-all hover:from-blue-500 hover:to-sky-400"
+              >
+                Open Dashboard
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="rounded-xl px-3 py-2 text-sm font-semibold text-slate-200 transition-colors hover:text-white"
+              >
+                Sign In
+              </Link>
+              <Link
+                to="/dashboard"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-blue-900/40 transition-all hover:from-blue-500 hover:to-sky-400"
+              >
+                Open Dashboard
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </>
+          )}
         </div>
 
         <button
@@ -64,6 +106,13 @@ export function Navbar() {
             >
               Scam Scanner (Mock Mode)
             </Link>
+            <Link
+              to="/url-checker"
+              onClick={() => setMobileOpen(false)}
+              className="rounded-lg px-2 py-2 font-semibold text-sky-300 hover:bg-navy-900"
+            >
+              URL Checker (Zero-Fetch)
+            </Link>
             <a href="#capabilities" onClick={() => setMobileOpen(false)} className="rounded-lg px-2 py-2 hover:bg-navy-900">
               Capabilities
             </a>
@@ -76,14 +125,46 @@ export function Navbar() {
             <a href="#india-safety" onClick={() => setMobileOpen(false)} className="rounded-lg px-2 py-2 hover:bg-navy-900">
               Safety Helplines
             </a>
-            <Link
-              to="/dashboard"
-              onClick={() => setMobileOpen(false)}
-              className="mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-4 py-2.5 font-semibold text-white"
-            >
-              Open Dashboard
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+
+            {user ? (
+              <>
+                <Link
+                  to="/dashboard"
+                  onClick={() => setMobileOpen(false)}
+                  className="mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-4 py-2.5 font-semibold text-white"
+                >
+                  Open Dashboard
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => void handleSignOut()}
+                  disabled={loggingOut}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 px-4 py-2.5 font-semibold text-slate-200 hover:bg-navy-900"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  {loggingOut ? "Signing out…" : "Log Out"}
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  onClick={() => setMobileOpen(false)}
+                  className="mt-2 inline-flex items-center justify-center rounded-xl border border-blue-400/30 px-4 py-2.5 font-semibold text-slate-100 hover:bg-navy-900"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  to="/dashboard"
+                  onClick={() => setMobileOpen(false)}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-4 py-2.5 font-semibold text-white"
+                >
+                  Open Dashboard
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </>
+            )}
           </div>
         </div>
       )}

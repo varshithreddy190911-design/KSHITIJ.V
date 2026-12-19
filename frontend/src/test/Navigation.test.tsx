@@ -47,12 +47,26 @@ describe("Feature cards and navigation audit", () => {
     expect(screen.getByRole("button", { name: /Analyze Message/i })).toBeInTheDocument();
   });
 
-  it("keeps future Phase 4-7 capability cards non-clickable and clearly labeled as planned", () => {
+  it("clicking the URL Intelligence capability card navigates to public UrlCheckerPage", async () => {
+    renderAt("/");
+    const capabilitiesSection = document.getElementById("capabilities")!;
+    const urlLink = within(capabilitiesSection).getByRole("link", {
+      name: /URL Intelligence/i,
+    });
+    expect(urlLink).toHaveAttribute("href", "/url-checker");
+
+    fireEvent.click(urlLink);
+    expect(
+      await screen.findByRole("heading", { name: /URL Intelligence Checker/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Inspect URL/i })).toBeInTheDocument();
+  });
+
+  it("keeps future Phase 5-7 capability cards non-clickable and clearly labeled as planned", () => {
     renderAt("/");
     const capabilitiesSection = document.getElementById("capabilities")!;
 
     for (const title of [
-      "URL Intelligence",
       "Screenshot Scanner",
       "CrowdShield",
       "Scam Academy & Multilingual",
@@ -65,7 +79,7 @@ describe("Feature cards and navigation audit", () => {
 
     expect(
       within(capabilitiesSection).getAllByText(/Planned — not yet implemented/i),
-    ).toHaveLength(4);
+    ).toHaveLength(3);
   });
 
   it("provides direct Scanner access from main navbar", async () => {

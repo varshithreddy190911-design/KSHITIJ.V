@@ -27,11 +27,11 @@ def test_health_endpoint_returns_ok_and_honest_subsystem_status():
     body = response.json()
     assert body["status"] == "ok"
     assert body["tagline"] == "Don't Trust. Verify."
-    assert body["version"] == "0.2.0"
+    assert body["version"] == "0.4.0"
     assert body["checks"]["api"] == "ok"
     assert body["checks"]["ai_scanner"] == "mock_mode"
-    assert body["checks"]["database"] == "planned_phase_3"
-    assert body["checks"]["url_intelligence"] == "planned_phase_4"
+    assert body["checks"]["database"] == "ready"
+    assert body["checks"]["url_intelligence"] == "heuristic_only"
     assert body["checks"]["screenshot_ocr"] == "planned_phase_5"
     assert "timestamp" in body
 
@@ -51,11 +51,12 @@ def test_info_endpoint_lists_roadmap_features():
     response = client.get("/api/v1/info")
     assert response.status_code == 200
     body = response.json()
-    assert body["current_phase"] == "Phase 2 — Core Scam Scanner (Mock Mode)"
+    assert body["current_phase"] == "Phase 4 — URL Intelligence (Heuristic Default)"
     feature_ids = {f["id"]: f["status"] for f in body["features"]}
     assert feature_ids["foundation"] == "implemented"
     assert feature_ids["universal_scanner"] == "mock_mode"
-    assert feature_ids["accounts_history"] == "planned"
+    assert feature_ids["accounts_history"] == "implemented"
+    assert feature_ids["url_intelligence"] == "heuristic_only"
 
 
 def test_request_size_limit_rejects_oversized_payload():

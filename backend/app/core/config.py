@@ -15,8 +15,8 @@ class Settings(BaseSettings):
     )
 
     app_name: str = "PhishGuard API"
-    app_version: str = "0.2.0"
-    app_phase: str = "Phase 2 — Core Scam Scanner (Mock Mode)"
+    app_version: str = "0.4.0"
+    app_phase: str = "Phase 4 — URL Intelligence (Heuristic Default)"
     environment: Literal["development", "staging", "production"] = "development"
 
     # Stored as comma-separated string in env so Pydantic Settings handles it cleanly.
@@ -35,6 +35,14 @@ class Settings(BaseSettings):
     gemini_api_key: str | None = None
     gemini_model: str = "gemini-2.5-flash"
 
+    # Phase 4 URL Intelligence settings (external providers DISABLED by default)
+    url_intel_enabled: bool = False
+    max_url_length: int = 2048
+    url_check_rate_limit_requests: int = 30
+    url_check_rate_limit_window_seconds: int = 60
+    google_safe_browsing_api_key: str | None = None
+    virustotal_api_key: str | None = None
+
     @field_validator("max_request_size_bytes")
     @classmethod
     def validate_max_request_size(cls, value: int) -> int:
@@ -49,7 +57,19 @@ class Settings(BaseSettings):
             raise ValueError("max_scan_message_length must be between 100 and 50000 characters.")
         return value
 
-    @field_validator("scan_rate_limit_requests", "scan_rate_limit_window_seconds")
+    @field_validator("max_url_length")
+    @classmethod
+    def validate_max_url_length(cls, value: int) -> int:
+        if value < 32 or value > 8192:
+            raise ValueError("max_url_length must be between 32 and 8192 characters.")
+        return value
+
+    @field_validator(
+        "scan_rate_limit_requests",
+        "scan_rate_limit_window_seconds",
+        "url_check_rate_limit_requests",
+        "url_check_rate_limit_window_seconds",
+    )
     @classmethod
     def validate_positive_rate_limit(cls, value: int) -> int:
         if value <= 0:
@@ -70,6 +90,14 @@ class Settings(BaseSettings):
     @property
     def has_gemini_key(self) -> bool:
         return bool(self.gemini_api_key and self.gemini_api_key.strip())
+
+    @property
+    def has_safe_browsing_key(self) -> bool:
+        return bool(self.google_safe_browsing_api_key and self.google_safe_browsing_api_key.strip())
+
+    @property
+    def has_virustotal_key(self) -> bool:
+        return bool(self.virustotal_api_key and self.virustotal_api_key.strip())
 
 
 @lru_cache

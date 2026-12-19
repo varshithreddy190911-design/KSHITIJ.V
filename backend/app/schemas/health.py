@@ -14,7 +14,7 @@ class ServiceChecks(BaseModel):
     database: Literal["planned_phase_3", "not_configured", "ready"] = Field(
         description="Status of the Supabase/PostgreSQL database subsystem."
     )
-    url_intelligence: Literal["planned_phase_4", "not_configured", "ready"] = Field(
+    url_intelligence: Literal["planned_phase_4", "heuristic_only", "not_configured", "ready"] = Field(
         description="Status of URL threat intelligence integrations."
     )
     screenshot_ocr: Literal["planned_phase_5", "not_configured", "ready"] = Field(
@@ -41,7 +41,7 @@ class FeatureStatus(BaseModel):
     id: str
     name: str
     phase: int
-    status: Literal["implemented", "mock_mode", "planned"]
+    status: Literal["implemented", "mock_mode", "heuristic_only", "planned"]
     summary: str
 
 

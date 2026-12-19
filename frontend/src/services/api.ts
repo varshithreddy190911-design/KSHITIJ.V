@@ -4,6 +4,8 @@ import type {
   HealthResponse,
   ScanRequest,
   ScanResponse,
+  UrlCheckRequest,
+  UrlCheckResponse,
 } from "../types/api";
 
 export class ApiError extends Error {
@@ -71,6 +73,17 @@ export function scanMessage(
   signal?: AbortSignal,
 ): Promise<ScanResponse> {
   return requestJson<ScanResponse>("/api/v1/scan", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    signal,
+  });
+}
+
+export function checkUrl(
+  payload: UrlCheckRequest,
+  signal?: AbortSignal,
+): Promise<UrlCheckResponse> {
+  return requestJson<UrlCheckResponse>("/api/v1/url-check", {
     method: "POST",
     body: JSON.stringify(payload),
     signal,

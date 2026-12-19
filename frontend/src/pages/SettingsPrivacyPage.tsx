@@ -1,8 +1,10 @@
 import { ExternalLink, Lock, PhoneCall, ShieldCheck, UserCheck } from "lucide-react";
+import { Link } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
 import { Badge } from "../components/ui/Badge";
 import { Card } from "../components/ui/Card";
 import { INDIA_CYBER_RESOURCES } from "../config/navigation";
+import { useAuth } from "../context/AuthContext";
 
 const PRIVACY_PRINCIPLES = [
   "API keys (Gemini, VirusTotal, Safe Browsing) live strictly on the backend and are never exposed to the browser.",
@@ -13,6 +15,7 @@ const PRIVACY_PRINCIPLES = [
 ];
 
 export function SettingsPrivacyPage() {
+  const { user } = useAuth();
   return (
     <AppShell
       title="Settings & Safety"
@@ -84,12 +87,31 @@ export function SettingsPrivacyPage() {
                   Accounts, Authentication &amp; Preferences
                 </h2>
                 <p className="mt-1 text-xs text-slate-400 sm:text-sm">
-                  Supabase authentication, user profiles, scan history controls, and language
-                  preferences (English, Hindi, Telugu) are planned for Phases 3 and 7.
+                  {user
+                    ? `Signed in as ${user.email}. Private opt-in Scan History (protected by Row Level Security) is active. User profiles and language preferences (English, Hindi, Telugu) remain planned.`
+                    : "Supabase email/password authentication and opt-in Scan History (RLS-protected) are enabled. Sign in or create a verified account to access your protected dashboard and history."}
                 </p>
+                <div className="mt-3 flex flex-wrap gap-3 text-xs font-semibold">
+                  {user ? (
+                    <Link to="/history" className="text-sky-400 hover:text-sky-300">
+                      Open Scan History
+                    </Link>
+                  ) : (
+                    <>
+                      <Link to="/login" className="text-sky-400 hover:text-sky-300">
+                        Sign In
+                      </Link>
+                      <Link to="/signup" className="text-slate-300 hover:text-white">
+                        Create Account
+                      </Link>
+                    </>
+                  )}
+                </div>
               </div>
             </div>
-            <Badge variant="planned">Planned · P3 / P7</Badge>
+            <Badge variant={user ? "success" : "info"}>
+              {user ? "Signed In" : "Auth Active"}
+            </Badge>
           </div>
         </Card>
       </div>

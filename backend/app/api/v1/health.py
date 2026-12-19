@@ -31,15 +31,15 @@ ROADMAP_FEATURES: list[FeatureStatus] = [
         id="accounts_history",
         name="Accounts, Auth & Scan History",
         phase=3,
-        status="planned",
-        summary="Supabase authentication, user profiles, privacy controls, and optional scan history.",
+        status="implemented",
+        summary="Supabase authentication, email verification, and RLS-protected opt-in scan history.",
     ),
     FeatureStatus(
         id="url_intelligence",
-        name="URL Intelligence",
+        name="URL Intelligence (Zero-Fetch Heuristics)",
         phase=4,
-        status="planned",
-        summary="URL structure inspection, SSRF-safe domain checks, and threat intelligence APIs.",
+        status="heuristic_only",
+        summary="SSRF-safe offline URL structure analysis. Safe Browsing and VirusTotal stay disabled until configured.",
     ),
     FeatureStatus(
         id="screenshot_ocr",
@@ -70,10 +70,15 @@ def health_check(settings: Settings = Depends(get_settings)) -> HealthResponse:
     """Return service health and honest subsystem readiness."""
     if settings.analysis_provider == "mock":
         scanner_status = "mock_mode"
-    elif settings.has_gemini_key:
-        scanner_status = "not_configured"
     else:
         scanner_status = "not_configured"
+
+    if settings.url_intel_enabled and (
+        settings.has_safe_browsing_key or settings.has_virustotal_key
+    ):
+        url_status = "ready"
+    else:
+        url_status = "heuristic_only"
 
     return HealthResponse(
         status="ok",
@@ -85,8 +90,8 @@ def health_check(settings: Settings = Depends(get_settings)) -> HealthResponse:
         checks=ServiceChecks(
             api="ok",
             ai_scanner=scanner_status,
-            database="planned_phase_3",
-            url_intelligence="planned_phase_4",
+            database="ready",
+            url_intelligence=url_status,
             screenshot_ocr="planned_phase_5",
         ),
     )

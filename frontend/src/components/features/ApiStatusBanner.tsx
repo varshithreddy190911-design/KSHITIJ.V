@@ -110,8 +110,28 @@ export function ApiStatusBanner() {
                   : "idle"
             }
           />
-          <SubsystemTile label="Auth & DB" value="Phase 3" />
-          <SubsystemTile label="URL Intel" value="Phase 4" />
+          <SubsystemTile
+            label="Auth & DB"
+            value={state.data.checks.database === "ready" ? "Ready" : "Phase 3"}
+            tone={state.data.checks.database === "ready" ? "ok" : "idle"}
+          />
+          <SubsystemTile
+            label="URL Intel"
+            value={
+              state.data.checks.url_intelligence === "heuristic_only"
+                ? "Heuristic"
+                : state.data.checks.url_intelligence === "ready"
+                  ? "Hybrid"
+                  : "Phase 4"
+            }
+            tone={
+              state.data.checks.url_intelligence === "heuristic_only"
+                ? "warn"
+                : state.data.checks.url_intelligence === "ready"
+                  ? "ok"
+                  : "idle"
+            }
+          />
           <SubsystemTile label="OCR Engine" value="Phase 5" />
         </div>
       )}
