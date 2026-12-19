@@ -50,6 +50,11 @@ def get_crowdshield_service(request: Request) -> CrowdShieldService:
     return request.app.state.crowdshield_service
 
 
+def get_crowdshield_write_rate_limiter(request: Request) -> SlidingWindowRateLimiter:
+    """Return the app-scoped CrowdShield write rate limiter."""
+    return request.app.state.crowdshield_write_rate_limiter
+
+
 @router.post(
     "/screenshot-scan",
     response_model=ScreenshotScanResponse,
@@ -91,6 +96,7 @@ async def screenshot_scan(
     rate_limiter: SlidingWindowRateLimiter = Depends(get_screenshot_rate_limiter),
     ocr_provider: OcrProvider = Depends(get_ocr_provider),
     crowdshield_service: CrowdShieldService = Depends(get_crowdshield_service),
+    write_rate_limiter: SlidingWindowRateLimiter = Depends(get_crowdshield_write_rate_limiter),
     auth_verifier: SupabaseAuthVerifier = Depends(get_auth_verifier),
 ) -> ScreenshotScanResponse:
     """
@@ -112,20 +118,7 @@ async def screenshot_scan(
             },
         )
 
-    contributor_user_id = None
-    if community_consent is True:
-        user = verify_request_user(request, auth_verifier, required=True)
-        assert user is not None
-        contributor_user_id = user.user_id
-        if not crowdshield_service.is_ready:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail={
-                    "error": "crowdshield_not_configured",
-                    "message": "CrowdShield is disabled or not configured on this server.",
-                },
-            )
-
+    # Rate-limit BEFORE invoking Supabase Auth or reading upload bytes to prevent amplification.
     client_ip = request.client.host if request.client else "unknown"
     allowed, retry_after = rate_limiter.allow(client_ip)
     if not allowed:
@@ -137,6 +130,34 @@ async def screenshot_scan(
             },
             headers={"Retry-After": str(retry_after)},
         )
+
+    contributor_user_id = None
+    if community_consent is True:
+        user = verify_request_user(request, auth_verifier, required=True)
+        assert user is not None
+        contributor_user_id = user.user_id
+
+        # Enforce CrowdShield write quota per authenticated user and IP for inline contributions.
+        for key in (f"user:{contributor_user_id}", f"ip:{client_ip}"):
+            write_allowed, write_retry_after = write_rate_limiter.allow(key)
+            if not write_allowed:
+                raise HTTPException(
+                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                    detail={
+                        "error": "rate_limit_exceeded",
+                        "message": "Too many CrowdShield requests. Please wait before trying again.",
+                    },
+                    headers={"Retry-After": str(write_retry_after)},
+                )
+
+        if not crowdshield_service.is_ready:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail={
+                    "error": "crowdshield_not_configured",
+                    "message": "CrowdShield is disabled or not configured on this server.",
+                },
+            )
 
     # Read bounded bytes from the upload stream (defends against spoofed Content-Length).
     max_bytes = settings.max_screenshot_upload_bytes

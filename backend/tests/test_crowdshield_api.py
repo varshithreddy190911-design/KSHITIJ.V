@@ -433,3 +433,63 @@ def test_rate_limiting_fail_open_and_cors_authorization_header():
     assert preflight.status_code == 200
     assert "authorization" in preflight.headers.get("access-control-allow-headers", "").lower()
     assert "DELETE" in preflight.headers.get("access-control-allow-methods", "")
+
+
+def test_screenshot_inline_rate_limit_blocks_before_auth_and_enforces_write_quota():
+    # 1. Screenshot IP rate limit must block BEFORE invoking Supabase Auth verification.
+    fake_verifier = _FakeAuthVerifier({TOKEN_A: USER_A})
+    spy_verifier = MagicMock(wraps=fake_verifier.verify_bearer_token)
+    client, _, _ = _make_configured_app(
+        ocr_provider=_FakeOcrProvider(JOB_SCAM_A, succeeded=True),
+        screenshot_rate_limit_requests=1,
+        screenshot_rate_limit_window_seconds=60,
+        crowdshield_write_rate_limit_requests=10,
+        crowdshield_write_rate_limit_window_seconds=60,
+    )
+    client.app.state.auth_verifier.verify_bearer_token = spy_verifier
+
+    first = client.post(
+        "/api/v1/screenshot-scan",
+        files={"file": ("shot1.png", _png_bytes(), "image/png")},
+        data={"consent": "true", "community_consent": "true"},
+        headers=_auth(TOKEN_A),
+    )
+    assert first.status_code == 200
+    assert spy_verifier.call_count == 1
+
+    second = client.post(
+        "/api/v1/screenshot-scan",
+        files={"file": ("shot2.png", _png_bytes(), "image/png")},
+        data={"consent": "true", "community_consent": "true"},
+        headers=_auth("bogus-token"),
+    )
+    assert second.status_code == 429
+    assert "Retry-After" in second.headers
+    # Auth verifier was NOT called for the rate-limited request.
+    assert spy_verifier.call_count == 1
+
+    # 2. CrowdShield per-user write limiter must also apply to inline screenshot contributions.
+    client_w, _, _ = _make_configured_app(
+        ocr_provider=_FakeOcrProvider(JOB_SCAM_A, succeeded=True),
+        screenshot_rate_limit_requests=10,
+        screenshot_rate_limit_window_seconds=60,
+        crowdshield_write_rate_limit_requests=1,
+        crowdshield_write_rate_limit_window_seconds=60,
+    )
+    ok_res = client_w.post(
+        "/api/v1/screenshot-scan",
+        files={"file": ("shot1.png", _png_bytes(), "image/png")},
+        data={"consent": "true", "community_consent": "true"},
+        headers=_auth(TOKEN_A),
+    )
+    assert ok_res.status_code == 200
+
+    blocked_res = client_w.post(
+        "/api/v1/screenshot-scan",
+        files={"file": ("shot2.png", _png_bytes(), "image/png")},
+        data={"consent": "true", "community_consent": "true"},
+        headers=_auth(TOKEN_A),
+    )
+    assert blocked_res.status_code == 429
+    assert "Retry-After" in blocked_res.headers
+
