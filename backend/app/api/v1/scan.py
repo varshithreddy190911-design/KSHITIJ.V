@@ -17,6 +17,14 @@ def get_rate_limiter(request: Request) -> SlidingWindowRateLimiter:
     return request.app.state.scan_rate_limiter
 
 
+from app.services.crowdshield.service import CrowdShieldService
+
+
+def get_crowdshield_service(request: Request) -> CrowdShieldService:
+    """Return the app-scoped CrowdShield service instance."""
+    return request.app.state.crowdshield_service
+
+
 @router.post(
     "/scan",
     response_model=ScanResponse,
@@ -33,6 +41,7 @@ def scan_message(
     request: Request,
     settings: Settings = Depends(get_settings),
     rate_limiter: SlidingWindowRateLimiter = Depends(get_rate_limiter),
+    crowdshield_service: CrowdShieldService = Depends(get_crowdshield_service),
 ) -> ScanResponse:
     """
     Stateless scam analysis endpoint.
@@ -42,6 +51,7 @@ def scan_message(
     - Never logs or stores submitted message contents.
     - Never fetches or visits URLs contained in the message.
     - Treats all submitted text strictly as untrusted data.
+    - Runs read-only CrowdShield matching automatically (never contributes or stores).
     """
     client_ip = request.client.host if request.client else "unknown"
     allowed, retry_after = rate_limiter.allow(client_ip)
@@ -80,12 +90,21 @@ def scan_message(
             },
         ) from exc
 
+    # Automatic read-only CrowdShield check (fail-open; never stores or contributes).
+    cs_match = crowdshield_service.match_read_only(
+        message=payload.message,
+        analysis=result,
+        fail_open=True,
+    )
+    result = result.model_copy(update={"crowdshield": cs_match})
+
     # Log only non-sensitive metadata — NEVER log payload.message!
     logger.info(
-        "Scan completed mode=%s provider=%s risk_level=%s score=%d",
+        "Scan completed mode=%s provider=%s risk_level=%s score=%d crowdshield=%s",
         result.analysis_mode,
         result.provider,
         result.risk_level,
         result.risk_score,
+        cs_match.status,
     )
     return result

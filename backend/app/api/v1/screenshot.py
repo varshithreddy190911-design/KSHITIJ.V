@@ -34,17 +34,34 @@ def get_ocr_provider(request: Request) -> OcrProvider:
     return request.app.state.ocr_provider
 
 
+from app.core.auth import SupabaseAuthVerifier, get_auth_verifier, verify_request_user
+from app.services.crowdshield.repository import (
+    CrowdShieldConflictError,
+    CrowdShieldInvalidOperationError,
+    CrowdShieldNotConfiguredError,
+    CrowdShieldNotFoundError,
+    CrowdShieldUnavailableError,
+)
+from app.services.crowdshield.service import CrowdShieldService
+
+
+def get_crowdshield_service(request: Request) -> CrowdShieldService:
+    """Return the app-scoped CrowdShield service instance."""
+    return request.app.state.crowdshield_service
+
+
 @router.post(
     "/screenshot-scan",
     response_model=ScreenshotScanResponse,
     summary="Extract text from a suspicious screenshot locally and analyze it",
     responses={
         400: {"description": "Invalid, spoofed, corrupted, or unsupported image."},
+        401: {"description": "Valid session required when community_consent=true."},
         413: {"description": "Uploaded screenshot exceeds the maximum size limit."},
         422: {"description": "Missing consent or malformed multipart request."},
         429: {"description": "Rate limit exceeded."},
         500: {"description": "Unexpected OCR processing failure."},
-        503: {"description": "Local OCR engine unavailable or busy."},
+        503: {"description": "Local OCR engine or CrowdShield unavailable/busy."},
         504: {"description": "OCR processing timed out."},
     },
 )
@@ -62,19 +79,29 @@ async def screenshot_scan(
             "(never the image) to a third-party AI provider."
         ),
     ),
+    community_consent: bool = Form(
+        default=False,
+        description=(
+            "Separate optional consent to contribute the anonymized OCR pattern to CrowdShield "
+            "(requires valid Bearer JWT; never stores the screenshot or raw OCR text)."
+        ),
+    ),
     language: str = Form(default="en", max_length=16),
     settings: Settings = Depends(get_settings),
     rate_limiter: SlidingWindowRateLimiter = Depends(get_screenshot_rate_limiter),
     ocr_provider: OcrProvider = Depends(get_ocr_provider),
+    crowdshield_service: CrowdShieldService = Depends(get_crowdshield_service),
+    auth_verifier: SupabaseAuthVerifier = Depends(get_auth_verifier),
 ) -> ScreenshotScanResponse:
     """
-    Stateless local OCR + scam analysis endpoint.
+    Stateless local OCR + scam analysis endpoint with optional server-attested CrowdShield contribution.
 
     Privacy & security guarantees:
     - Image is validated strictly in memory (magic bytes, MIME match, dimensions, pixel bomb cap).
     - Original screenshot is never persisted or sent to third-party OCR/AI services.
     - Extracted private text is never logged.
     - Separate `external_ai_consent` is required before any external AI analysis could run.
+    - Separate `community_consent` + verified JWT are required before contributing to CrowdShield.
     """
     if consent is not True:
         raise HTTPException(
@@ -84,6 +111,20 @@ async def screenshot_scan(
                 "message": "Explicit consent is required before uploading and analyzing a screenshot.",
             },
         )
+
+    contributor_user_id = None
+    if community_consent is True:
+        user = verify_request_user(request, auth_verifier, required=True)
+        assert user is not None
+        contributor_user_id = user.user_id
+        if not crowdshield_service.is_ready:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail={
+                    "error": "crowdshield_not_configured",
+                    "message": "CrowdShield is disabled or not configured on this server.",
+                },
+            )
 
     client_ip = request.client.host if request.client else "unknown"
     allowed, retry_after = rate_limiter.allow(client_ip)
@@ -124,6 +165,9 @@ async def screenshot_scan(
             external_ai_consent=external_ai_consent,
             settings=settings,
             ocr_provider=ocr_provider,
+            crowdshield_service=crowdshield_service,
+            community_consent=community_consent,
+            contributor_user_id=contributor_user_id,
         )
     except ScreenshotTooLargeError as exc:
         raise HTTPException(
@@ -161,14 +205,30 @@ async def screenshot_scan(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail={"error": "provider_not_configured", "message": str(exc)},
         ) from exc
+    except CrowdShieldNotConfiguredError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={"error": "crowdshield_not_configured", "message": str(exc)},
+        ) from exc
+    except (CrowdShieldNotFoundError, CrowdShieldConflictError, CrowdShieldInvalidOperationError) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail={"error": "crowdshield_contribution_failed", "message": str(exc)},
+        ) from exc
+    except CrowdShieldUnavailableError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={"error": "crowdshield_unavailable", "message": str(exc)},
+        ) from exc
 
     # Log ONLY non-sensitive metadata — NEVER log extracted private text or filenames!
     logger.info(
-        "Screenshot scan completed format=%s size=%d ocr_ok=%s lang_used=%s risk_level=%s",
+        "Screenshot scan completed format=%s size=%d ocr_ok=%s lang_used=%s risk_level=%s contributed=%s",
         result.screenshot.format,
         result.screenshot.size_bytes,
         result.ocr.ocr_succeeded,
         result.ocr.language_used,
         result.analysis.risk_level if result.analysis else "NONE",
+        result.crowdshield_contribution is not None,
     )
     return result

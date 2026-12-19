@@ -120,3 +120,15 @@ class ScanResponse(BaseModel):
             "guarantee that any message is safe. Always verify through official channels."
         )
     )
+    crowdshield: "CrowdShieldScanMatch | None" = Field(
+        default=None,
+        description=(
+            "Optional read-only CrowdShield community match summary (exact/similar). "
+            "Never stores or contributes the submitted message."
+        ),
+    )
+
+
+from app.schemas.crowdshield import CrowdShieldScanMatch  # noqa: E402
+
+ScanResponse.model_rebuild()

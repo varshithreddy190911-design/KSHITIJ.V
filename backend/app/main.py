@@ -71,7 +71,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url="/openapi.json" if app_settings.docs_enabled else None,
     )
 
+    from app.core.auth import HttpSupabaseAuthVerifier
     from app.core.rate_limit import SlidingWindowRateLimiter
+    from app.services.crowdshield.service import CrowdShieldService
+    from app.services.crowdshield.supabase_repository import SupabaseCrowdShieldRepository
     from app.services.screenshot.ocr import TesseractOcrProvider
 
     app.state.scan_rate_limiter = SlidingWindowRateLimiter(
@@ -86,10 +89,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         max_requests=app_settings.screenshot_rate_limit_requests,
         window_seconds=app_settings.screenshot_rate_limit_window_seconds,
     )
+    app.state.crowdshield_read_rate_limiter = SlidingWindowRateLimiter(
+        max_requests=app_settings.crowdshield_read_rate_limit_requests,
+        window_seconds=app_settings.crowdshield_read_rate_limit_window_seconds,
+    )
+    app.state.crowdshield_write_rate_limiter = SlidingWindowRateLimiter(
+        max_requests=app_settings.crowdshield_write_rate_limit_requests,
+        window_seconds=app_settings.crowdshield_write_rate_limit_window_seconds,
+    )
     app.state.ocr_provider = TesseractOcrProvider(
         tesseract_cmd=app_settings.tesseract_cmd,
         timeout_seconds=app_settings.ocr_timeout_seconds,
         max_concurrent_jobs=app_settings.ocr_max_concurrent_jobs,
+    )
+    app.state.auth_verifier = HttpSupabaseAuthVerifier(app_settings)
+    app.state.crowdshield_service = CrowdShieldService(
+        app_settings,
+        SupabaseCrowdShieldRepository(app_settings),
     )
     app.dependency_overrides[get_settings] = lambda: app_settings
 
@@ -107,8 +123,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         CORSMiddleware,
         allow_origins=app_settings.cors_origin_list,
         allow_credentials=False,
-        allow_methods=["GET", "POST", "OPTIONS"],
-        allow_headers=["Content-Type", "Accept"],
+        allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type", "Accept", "Authorization"],
     )
 
     @app.exception_handler(RequestValidationError)

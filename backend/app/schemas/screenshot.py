@@ -29,6 +29,9 @@ class OcrResult(BaseModel):
     warnings: list[str] = Field(default_factory=list)
 
 
+from app.schemas.crowdshield import CrowdShieldContributionResult
+
+
 class ScreenshotScanResponse(BaseModel):
     """Combined OCR extraction + reused Phase 2 scam analysis response."""
 
@@ -39,6 +42,13 @@ class ScreenshotScanResponse(BaseModel):
     analysis: ScanResponse | None = Field(
         default=None,
         description="Null when OCR could not extract readable text from the screenshot.",
+    )
+    crowdshield_contribution: CrowdShieldContributionResult | None = Field(
+        default=None,
+        description=(
+            "Private confirmation returned ONLY when the authenticated user explicitly opted in "
+            "with community_consent=true during this request (server-attested OCR provenance)."
+        ),
     )
     retention_notice: str = Field(
         default=(
