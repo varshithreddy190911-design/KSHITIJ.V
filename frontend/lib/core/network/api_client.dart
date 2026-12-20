@@ -273,6 +273,89 @@ class KshitijApiClient {
     }
   }
 
+  Future<List<Map<String, dynamic>>> fetchRemoteHistory({
+    required String accessToken,
+  }) async {
+    try {
+      final resp = await _dio.get<Map<String, dynamic>>(
+        '/api/v1/history',
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+      final items = resp.data?['items'] as List<dynamic>? ?? const [];
+      return items.whereType<Map<String, dynamic>>().toList();
+    } on DioException catch (e) {
+      throw ApiFailure(
+        _extractMessage(e, 'Could not load cloud scan history.'),
+        statusCode: e.response?.statusCode,
+      );
+    }
+  }
+
+  Future<Map<String, dynamic>> fetchProfile({
+    required String accessToken,
+  }) async {
+    try {
+      final resp = await _dio.get<Map<String, dynamic>>(
+        '/api/v1/profile',
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+      return resp.data ?? const {};
+    } on DioException catch (e) {
+      throw ApiFailure(
+        _extractMessage(e, 'Could not load account profile.'),
+        statusCode: e.response?.statusCode,
+      );
+    }
+  }
+
+  Future<Map<String, dynamic>> updateProfile({
+    required String accessToken,
+    String? displayName,
+    required String preferredLanguage,
+  }) async {
+    try {
+      final resp = await _dio.patch<Map<String, dynamic>>(
+        '/api/v1/profile',
+        data: {
+          'display_name': displayName,
+          'preferred_language': preferredLanguage,
+        },
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+      return resp.data ?? const {};
+    } on DioException catch (e) {
+      throw ApiFailure(
+        _extractMessage(e, 'Could not update account profile.'),
+        statusCode: e.response?.statusCode,
+      );
+    }
+  }
+
+  Future<Map<String, dynamic>> updatePrivacyPrefs({
+    required String accessToken,
+    required bool saveScanHistoryDefault,
+    required bool crowdShieldOptInDefault,
+    required bool offlineModePreferred,
+  }) async {
+    try {
+      final resp = await _dio.patch<Map<String, dynamic>>(
+        '/api/v1/privacy',
+        data: {
+          'save_scan_history_default': saveScanHistoryDefault,
+          'crowdshield_opt_in_default': crowdShieldOptInDefault,
+          'offline_mode_preferred': offlineModePreferred,
+        },
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+      return resp.data ?? const {};
+    } on DioException catch (e) {
+      throw ApiFailure(
+        _extractMessage(e, 'Could not sync privacy preferences.'),
+        statusCode: e.response?.statusCode,
+      );
+    }
+  }
+
   bool _isOfflineError(DioException e) {
     return e.type == DioExceptionType.connectionError ||
         e.type == DioExceptionType.connectionTimeout ||

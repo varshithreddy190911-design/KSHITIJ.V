@@ -13,7 +13,7 @@ Future<void> main() async {
     try {
       await Supabase.initialize(
         url: AppConfig.supabaseUrl,
-        anonKey: AppConfig.supabasePublishableKey,
+        publishableKey: AppConfig.supabasePublishableKey,
       );
     } catch (_) {
       // Allow graceful degraded startup when offline or misconfigured.

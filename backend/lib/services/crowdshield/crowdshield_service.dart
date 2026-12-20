@@ -270,6 +270,30 @@ class CrowdShieldService {
     );
   }
 
+  /// Safely rotate a cluster's HMAC key version and exact fingerprint.
+  /// Never overwrites another cluster on unique-constraint (23505) collision.
+  Future<String> safeRotateClusterKey({
+    required String clusterId,
+    required int newKeyVersion,
+    required String newExactFingerprint,
+  }) async {
+    _requireReady();
+    try {
+      final updated = await _repo.rotateClusterFingerprint(
+        clusterId: clusterId,
+        newKeyVersion: newKeyVersion,
+        newExactFingerprint: newExactFingerprint,
+      );
+      return updated ? 'rotated' : 'not_found';
+    } on CrowdShieldConflictError {
+      _logger.warn('hmac_rotation_collision', {
+        'cluster_prefix': clusterId.length >= 8 ? clusterId.substring(0, 8) : clusterId,
+        'new_version': newKeyVersion,
+      });
+      return 'collision';
+    }
+  }
+
   Future<CrowdShieldFeedbackResponse> submitFeedback({
     required String userId,
     required String clusterId,

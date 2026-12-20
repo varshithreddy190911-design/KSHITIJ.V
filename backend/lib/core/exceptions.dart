@@ -20,30 +20,35 @@ class ApiException implements Exception {
 }
 
 class BadRequestException extends ApiException {
-  const BadRequestException(String message, {String errorCode = 'bad_request'})
-      : super(statusCode: 400, errorCode: errorCode, message: message);
+  const BadRequestException(
+    String message, {
+    super.errorCode = 'bad_request',
+  }) : super(statusCode: 400, message: message);
 }
 
 class UnauthorizedException extends ApiException {
   const UnauthorizedException(
     String message, {
-    String errorCode = 'authentication_required',
+    super.errorCode = 'authentication_required',
   }) : super(
           statusCode: 401,
-          errorCode: errorCode,
           message: message,
           headers: const {'WWW-Authenticate': 'Bearer'},
         );
 }
 
 class NotFoundException extends ApiException {
-  const NotFoundException(String message, {String errorCode = 'not_found'})
-      : super(statusCode: 404, errorCode: errorCode, message: message);
+  const NotFoundException(
+    String message, {
+    super.errorCode = 'not_found',
+  }) : super(statusCode: 404, message: message);
 }
 
 class ConflictException extends ApiException {
-  const ConflictException(String message, {String errorCode = 'conflict'})
-      : super(statusCode: 409, errorCode: errorCode, message: message);
+  const ConflictException(
+    String message, {
+    super.errorCode = 'conflict',
+  }) : super(statusCode: 409, message: message);
 }
 
 class PayloadTooLargeException extends ApiException {
@@ -54,14 +59,9 @@ class PayloadTooLargeException extends ApiException {
 class ValidationException extends ApiException {
   const ValidationException(
     String message, {
-    String errorCode = 'validation_error',
-    List<Map<String, Object?>>? details,
-  }) : super(
-          statusCode: 422,
-          errorCode: errorCode,
-          message: message,
-          details: details,
-        );
+    super.errorCode = 'validation_error',
+    super.details,
+  }) : super(statusCode: 422, message: message);
 }
 
 class RateLimitException extends ApiException {
@@ -77,19 +77,14 @@ class RateLimitException extends ApiException {
 class ServiceUnavailableException extends ApiException {
   const ServiceUnavailableException(
     String message, {
-    String errorCode = 'service_unavailable',
-    Map<String, String> headers = const {},
-  }) : super(
-          statusCode: 503,
-          errorCode: errorCode,
-          message: message,
-          headers: headers,
-        );
+    super.errorCode = 'service_unavailable',
+    super.headers = const {},
+  }) : super(statusCode: 503, message: message);
 }
 
 class GatewayTimeoutException extends ApiException {
   const GatewayTimeoutException(
     String message, {
-    String errorCode = 'gateway_timeout',
-  }) : super(statusCode: 504, errorCode: errorCode, message: message);
+    super.errorCode = 'gateway_timeout',
+  }) : super(statusCode: 504, message: message);
 }

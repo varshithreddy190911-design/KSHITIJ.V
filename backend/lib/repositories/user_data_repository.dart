@@ -104,6 +104,84 @@ class SupabaseUserDataRepository {
         : const [];
   }
 
+  Future<Map<String, dynamic>> createScanHistory({
+    required String accessToken,
+    required String userId,
+    required String scanInput,
+    required String messageType,
+    required String language,
+    required int riskScore,
+    required String riskLevel,
+    required String riskLabel,
+    required String summary,
+    required List<dynamic> detectedIndicators,
+    required List<dynamic> scamDnaResults,
+    required List<dynamic> evidence,
+    required List<dynamic> missingVerification,
+    required List<dynamic> recommendedActions,
+    required List<dynamic> limitations,
+    required String confidence,
+    required bool promptInjectionDetected,
+    required String analysisMode,
+    required String provider,
+  }) async {
+    final allowedTypes = const {
+      'auto',
+      'sms',
+      'whatsapp',
+      'email',
+      'job_offer',
+      'payment_request',
+      'bank_kyc',
+      'other',
+    };
+    final safeType = allowedTypes.contains(messageType) ? messageType : 'auto';
+    // Preserve compatibility with existing scan_history CHECK constraint (LOW|MEDIUM|HIGH|INCONCLUSIVE).
+    final safeLevel = riskLevel == 'CRITICAL' ? 'HIGH' : riskLevel;
+    final safeConf =
+        const {'LOW', 'MEDIUM', 'HIGH'}.contains(confidence) ? confidence : 'LOW';
+    final safeMode = analysisMode == 'ai' ? 'ai' : 'mock';
+    final safeInput = scanInput.trim().isEmpty
+        ? '[Redacted — metadata only]'
+        : (scanInput.trim().length > 10000
+            ? scanInput.trim().substring(0, 10000)
+            : scanInput.trim());
+
+    final uri = Uri.parse('${_baseUrl()}/rest/v1/scan_history');
+    final req = http.Request('POST', uri)
+      ..headers.addAll(_userHeaders(accessToken, prefer: 'return=representation'))
+      ..body = jsonEncode({
+        'user_id': userId,
+        'scan_input': safeInput,
+        'message_type': safeType,
+        'language': language.length > 16 ? language.substring(0, 16) : language,
+        'risk_score': riskScore.clamp(0, 100),
+        'risk_level': safeLevel,
+        'risk_label': riskLabel,
+        'summary': summary,
+        'detected_indicators': detectedIndicators,
+        'scam_dna_results': scamDnaResults,
+        'evidence': evidence,
+        'missing_verification': missingVerification,
+        'recommended_actions': recommendedActions,
+        'limitations': limitations,
+        'confidence': safeConf,
+        'prompt_injection_detected': promptInjectionDetected,
+        'analysis_mode': safeMode,
+        'provider': provider,
+      });
+    final resp = await _send(req);
+    _checkError(resp);
+    final decoded = jsonDecode(resp.body);
+    if (decoded is List && decoded.isNotEmpty) {
+      return decoded.first as Map<String, dynamic>;
+    }
+    throw const ServiceUnavailableException(
+      'Scan history record was not returned by database.',
+      errorCode: 'database_error',
+    );
+  }
+
   Future<Map<String, dynamic>?> getScanHistoryById({
     required String accessToken,
     required String userId,

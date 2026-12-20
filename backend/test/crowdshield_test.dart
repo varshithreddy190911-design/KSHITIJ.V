@@ -126,6 +126,40 @@ class _FakeCrowdShieldRepo implements CrowdShieldRepository {
   }
 
   @override
+  Future<bool> rotateClusterFingerprint({
+    required String clusterId,
+    required int newKeyVersion,
+    required String newExactFingerprint,
+  }) async {
+    final existing = clusters[clusterId];
+    if (existing == null) return false;
+    final collision = clusters.values.any((c) =>
+        c.id != clusterId &&
+        c.hmacKeyVersion == newKeyVersion &&
+        c.exactFingerprint == newExactFingerprint);
+    if (collision) {
+      throw const CrowdShieldConflictError('collision');
+    }
+    clusters[clusterId] = ClusterRecord(
+      id: existing.id,
+      hmacKeyVersion: newKeyVersion,
+      exactFingerprint: newExactFingerprint,
+      previousHmacKeyVersion: existing.hmacKeyVersion,
+      previousExactFingerprint: existing.exactFingerprint,
+      templateSignature: existing.templateSignature,
+      tokenSignature: existing.tokenSignature,
+      tacticSignature: existing.tacticSignature,
+      scamCategory: existing.scamCategory,
+      riskLevel: existing.riskLevel,
+      totalReports: existing.totalReports,
+      distinctUsers: existing.distinctUsers,
+      firstSeenAt: existing.firstSeenAt,
+      lastSeenAt: existing.lastSeenAt,
+    );
+    return true;
+  }
+
+  @override
   Future<Map<String, dynamic>> upsertFeedback({
     required String userId,
     required String clusterId,
@@ -372,6 +406,175 @@ void main() {
 
       now = now.add(const Duration(seconds: 61));
       expect(limiter.allow('ip:1').allowed, isTrue);
+    });
+
+    test('HMAC key rotation handles rotated, not_found, and collision safely', () async {
+      final repo = _FakeCrowdShieldRepo();
+      const settings = AppSettings(
+        crowdShieldEnabled: true,
+        supabaseUrl: 'https://example.supabase.co',
+        supabaseServiceRoleKey: 'sb_secret_dummy_server_key',
+        crowdShieldHmacSecret: testSecret,
+        crowdShieldHmacKeyVersion: 1,
+        crowdShieldReportCooldownSeconds: 0,
+      );
+      final svc = CrowdShieldService(settings, repo);
+      const m1 = 'URGENT: Your SBI bank account will be blocked immediately! Update KYC now.';
+      const m2 = 'Congratulations! Pay Rs 499 registration fee for your guaranteed job offer.';
+      final c1 = await svc.contribute(
+        userId: 'u1',
+        message: m1,
+        analysis: analyzer.analyze(const ScanRequest(message: m1, consent: true)),
+        sourceType: 'text_scan',
+        communityConsent: true,
+      );
+      final c2 = await svc.contribute(
+        userId: 'u2',
+        message: m2,
+        analysis: analyzer.analyze(const ScanRequest(message: m2, consent: true)),
+        sourceType: 'text_scan',
+        communityConsent: true,
+      );
+
+      final rotatedFp = computeExactFingerprint(
+        canonicalizeExactText(m1),
+        secret: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+        keyVersion: 2,
+      );
+      expect(
+        await svc.safeRotateClusterKey(
+          clusterId: c1.clusterId,
+          newKeyVersion: 2,
+          newExactFingerprint: rotatedFp,
+        ),
+        equals('rotated'),
+      );
+      expect(
+        await svc.safeRotateClusterKey(
+          clusterId: '00000000-0000-4000-8000-999999999999',
+          newKeyVersion: 2,
+          newExactFingerprint: rotatedFp,
+        ),
+        equals('not_found'),
+      );
+      // Rotating c2 onto c1's exact v2 digest MUST return 'collision', never overwrite c1.
+      expect(
+        await svc.safeRotateClusterKey(
+          clusterId: c2.clusterId,
+          newKeyVersion: 2,
+          newExactFingerprint: rotatedFp,
+        ),
+        equals('collision'),
+      );
+    });
+
+    test('similarity detects variant with swapped phone/UPI/amount while rejecting benign text', () {
+      const a =
+          'URGENT: Dear Ramesh Kumar, your bank account will be blocked immediately. Pay Rs 499 to scam1@upi or call +91 9876543210 to verify your KYC today.';
+      const b =
+          'URGENT: Dear Priya Nair, your bank account will be blocked immediately. Pay Rs 999 to scam2@upi or call +91 9123456789 to verify your KYC today.';
+      const benign =
+          'Hi team, let us meet tomorrow afternoon at the college library to review our software engineering slides and finalize the demo agenda.';
+
+      final pA = buildOpaquePayload(
+        a,
+        tacticNames: const ['Urgency & Pressure', 'Fear & Threat'],
+        riskLevel: 'HIGH',
+        secret: testSecret,
+        keyVersion: 1,
+      );
+      final pB = buildOpaquePayload(
+        b,
+        tacticNames: const ['Urgency & Pressure', 'Fear & Threat'],
+        riskLevel: 'HIGH',
+        secret: testSecret,
+        keyVersion: 1,
+      );
+      final pBenign = buildOpaquePayload(
+        benign,
+        tacticNames: const [],
+        riskLevel: 'LOW',
+        secret: testSecret,
+        keyVersion: 1,
+      );
+
+      final simVariant = scoreSimilarity(
+        pB,
+        candidateTemplateSignature: pA.templateSignature,
+        candidateFeatureHashes: pA.featureHashes,
+        candidateTactics: pA.tacticSignature,
+      );
+      expect(simVariant.matched, isTrue);
+      expect(simVariant.templateHmacMatch, isTrue);
+
+      final simBenign = scoreSimilarity(
+        pBenign,
+        candidateTemplateSignature: pA.templateSignature,
+        candidateFeatureHashes: pA.featureHashes,
+        candidateTactics: pA.tacticSignature,
+      );
+      expect(simBenign.matched, isFalse);
+    });
+
+    test('cooldown prevents rapid duplicate report inflation by the same user', () async {
+      final repo = _FakeCrowdShieldRepo();
+      const settings = AppSettings(
+        crowdShieldEnabled: true,
+        supabaseUrl: 'https://example.supabase.co',
+        supabaseServiceRoleKey: 'sb_secret_dummy_server_key',
+        crowdShieldHmacSecret: testSecret,
+        crowdShieldReportCooldownSeconds: 3600,
+      );
+      final svc = CrowdShieldService(settings, repo);
+      const scam =
+          'URGENT: Pay Rs 499 registration fee to unlock your guaranteed work from home job offer immediately!';
+      final analysis = analyzer.analyze(const ScanRequest(message: scam, consent: true));
+
+      final first = await svc.contribute(
+        userId: 'user-spammer',
+        message: scam,
+        analysis: analysis,
+        sourceType: 'text_scan',
+        communityConsent: true,
+      );
+      expect(first.reportRecorded, isTrue);
+      expect(first.totalReports, equals(1));
+
+      final second = await svc.contribute(
+        userId: 'user-spammer',
+        message: scam,
+        analysis: analysis,
+        sourceType: 'text_scan',
+        communityConsent: true,
+      );
+      expect(second.reportRecorded, isFalse);
+      expect(second.totalReports, equals(1));
+      expect(second.note.toLowerCase(), contains('cooldown'));
+    });
+
+    test('feedback submission deduplicates per user per cluster', () async {
+      final repo = _FakeCrowdShieldRepo();
+      const settings = AppSettings(
+        crowdShieldEnabled: true,
+        supabaseUrl: 'https://example.supabase.co',
+        supabaseServiceRoleKey: 'sb_secret_dummy_server_key',
+        crowdShieldHmacSecret: testSecret,
+      );
+      final svc = CrowdShieldService(settings, repo);
+      await svc.submitFeedback(
+        userId: 'u1',
+        clusterId: '00000000-0000-4000-8000-000000000001',
+        warningHelpful: true,
+      );
+      final updated = await svc.submitFeedback(
+        userId: 'u1',
+        clusterId: '00000000-0000-4000-8000-000000000001',
+        warningHelpful: false,
+        helpedRecognizeScam: true,
+      );
+      expect(updated.warningHelpful, isFalse);
+      expect(updated.helpedRecognizeScam, isTrue);
+      expect(repo.feedback.length, equals(1));
     });
   });
 }

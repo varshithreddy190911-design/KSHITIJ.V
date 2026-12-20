@@ -140,6 +140,12 @@ abstract interface class CrowdShieldRepository {
     required int cooldownSeconds,
   });
 
+  Future<bool> rotateClusterFingerprint({
+    required String clusterId,
+    required int newKeyVersion,
+    required String newExactFingerprint,
+  });
+
   Future<Map<String, dynamic>> upsertFeedback({
     required String userId,
     required String clusterId,
@@ -199,9 +205,12 @@ class SupabaseCrowdShieldRepository implements CrowdShieldRepository {
 
   Map<String, String> _headers() {
     final key = _settings.supabaseServiceRoleKey!.trim();
+    // Modern Supabase sb_secret_* keys are non-JWT API keys and only require `apikey`.
+    // Legacy service_role JWTs (starting with 'eyJ') also expect Authorization: Bearer.
+    final isLegacyJwt = key.startsWith('eyJ');
     return {
       'apikey': key,
-      'Authorization': 'Bearer $key',
+      if (isLegacyJwt) 'Authorization': 'Bearer $key',
       'Content-Type': 'application/json',
       'Accept': 'application/json',
     };
@@ -389,6 +398,20 @@ class SupabaseCrowdShieldRepository implements CrowdShieldRepository {
       'p_cooldown_seconds': cooldownSeconds,
     });
     return (res as Map<String, dynamic>);
+  }
+
+  @override
+  Future<bool> rotateClusterFingerprint({
+    required String clusterId,
+    required int newKeyVersion,
+    required String newExactFingerprint,
+  }) async {
+    final res = await _rpc('rotate_crowdshield_cluster_fingerprint', {
+      'p_cluster_id': clusterId,
+      'p_new_key_version': newKeyVersion,
+      'p_new_exact_fingerprint': newExactFingerprint,
+    });
+    return res == true;
   }
 
   @override

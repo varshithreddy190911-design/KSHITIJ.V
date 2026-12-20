@@ -261,6 +261,30 @@ class ScanResultsScreen extends ConsumerWidget {
                   ),
                 ],
 
+                // Inline Highlighted Suspicious Phrases (feature parity with HighlightedMessage.tsx)
+                if (result.originalSnippet != null &&
+                    result.originalSnippet!.isNotEmpty &&
+                    result.evidence.any((e) => e.startIndex != null && e.endIndex != null)) ...[
+                  const SizedBox(height: 16),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Highlighted Suspicious Phrases',
+                              style: theme.textTheme.titleMedium),
+                          const SizedBox(height: 10),
+                          _HighlightedMessageText(
+                            text: result.originalSnippet!,
+                            evidence: result.evidence,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+
                 // Evidence Items
                 if (result.evidence.isNotEmpty) ...[
                   const SizedBox(height: 16),
@@ -307,6 +331,38 @@ class ScanResultsScreen extends ConsumerWidget {
                   ),
                 ],
 
+                // Missing Verification Checklist
+                if (result.missingVerification.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('What Still Needs Verification',
+                              style: theme.textTheme.titleMedium),
+                          const SizedBox(height: 10),
+                          ...result.missingVerification.map(
+                            (m) => Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Icon(Icons.help_outline_rounded,
+                                      size: 18, color: AppTokens.riskMedium),
+                                  const SizedBox(width: 10),
+                                  Expanded(child: Text(m, style: theme.textTheme.bodyMedium)),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+
                 // Recommended Actions
                 if (result.recommendedActions.isNotEmpty) ...[
                   const SizedBox(height: 16),
@@ -329,6 +385,38 @@ class ScanResultsScreen extends ConsumerWidget {
                                       size: 18, color: AppTokens.riskLow),
                                   const SizedBox(width: 10),
                                   Expanded(child: Text(a, style: theme.textTheme.bodyMedium)),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+
+                // Transparent Analysis Limitations
+                if (result.limitations.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Analysis Limitations',
+                              style: theme.textTheme.titleMedium),
+                          const SizedBox(height: 8),
+                          ...result.limitations.map(
+                            (l) => Padding(
+                              padding: const EdgeInsets.only(bottom: 6),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Icon(Icons.info_outline_rounded,
+                                      size: 16, color: AppTokens.riskUnknown),
+                                  const SizedBox(width: 8),
+                                  Expanded(child: Text(l, style: theme.textTheme.bodySmall)),
                                 ],
                               ),
                             ),
@@ -366,6 +454,58 @@ class ScanResultsScreen extends ConsumerWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _HighlightedMessageText extends StatelessWidget {
+  const _HighlightedMessageText({
+    required this.text,
+    required this.evidence,
+  });
+
+  final String text;
+  final List<dynamic> evidence;
+
+  @override
+  Widget build(BuildContext context) {
+    final spans = <({int start, int end})>[];
+    for (final item in evidence) {
+      final s = item.startIndex as int?;
+      final e = item.endIndex as int?;
+      if (s != null && e != null && s >= 0 && e <= text.length && s < e) {
+        spans.add((start: s, end: e));
+      }
+    }
+    spans.sort((a, b) => a.start.compareTo(b.start));
+
+    final children = <InlineSpan>[];
+    var cursor = 0;
+    for (final sp in spans) {
+      if (sp.start < cursor) continue;
+      if (sp.start > cursor) {
+        children.add(TextSpan(text: text.substring(cursor, sp.start)));
+      }
+      children.add(
+        TextSpan(
+          text: text.substring(sp.start, sp.end),
+          style: TextStyle(
+            backgroundColor: AppTokens.riskHigh.withValues(alpha: 0.25),
+            color: AppTokens.riskMedium,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      );
+      cursor = sp.end;
+    }
+    if (cursor < text.length) {
+      children.add(TextSpan(text: text.substring(cursor)));
+    }
+    return SelectableText.rich(
+      TextSpan(
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.55),
+        children: children,
       ),
     );
   }

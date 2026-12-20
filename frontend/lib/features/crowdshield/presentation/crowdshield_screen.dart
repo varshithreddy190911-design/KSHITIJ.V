@@ -121,35 +121,79 @@ class CrowdShieldScreen extends ConsumerWidget {
                     data: (stats) => Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Wrap(
-                          spacing: 12,
-                          runSpacing: 12,
-                          children: [
-                            _ImpactTile(
-                              label: 'Corroborated Patterns',
-                              value: '${stats.activePatterns}',
-                              icon: Icons.pattern_rounded,
-                              accent: AppTokens.cyberCyan,
+                        LayoutBuilder(
+                          builder: (context, c) {
+                            final cols = c.maxWidth >= 900
+                                ? 4
+                                : c.maxWidth >= 480
+                                    ? 2
+                                    : 1;
+                            final tileW = (c.maxWidth - (cols - 1) * 12) / cols;
+                            return Wrap(
+                              spacing: 12,
+                              runSpacing: 12,
+                              children: [
+                                SizedBox(
+                                  width: tileW,
+                                  child: _ImpactTile(
+                                    label: 'Corroborated Patterns',
+                                    value: '${stats.activePatterns}',
+                                    icon: Icons.pattern_rounded,
+                                    accent: AppTokens.cyberCyan,
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: tileW,
+                                  child: _ImpactTile(
+                                    label: 'Total Reports',
+                                    value: '${stats.totalReports}',
+                                    icon: Icons.flag_outlined,
+                                    accent: AppTokens.electricBlue,
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: tileW,
+                                  child: _ImpactTile(
+                                    label: 'Distinct Contributors',
+                                    value: '${stats.distinctContributors}',
+                                    icon: Icons.groups_outlined,
+                                    accent: AppTokens.crowdIndigo,
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: tileW,
+                                  child: _ImpactTile(
+                                    label: 'Privacy Floor',
+                                    value: '>= ${stats.minDistinctUsersThreshold} users',
+                                    icon: Icons.lock_outline_rounded,
+                                    accent: AppTokens.riskLow,
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 16),
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(20),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Community Impact Metrics',
+                                    style: theme.textTheme.titleMedium),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Individual metrics remain suppressed until at least 2 distinct users answer that question.',
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                                const SizedBox(height: 12),
+                                _ImpactMetricRow('Warning was helpful', stats.impact.warningHelpful),
+                                _ImpactMetricRow('Helped recognize a scam', stats.impact.helpedRecognizeScam),
+                                _ImpactMetricRow('Avoided suspicious action', stats.impact.avoidedSuspiciousAction),
+                              ],
                             ),
-                            _ImpactTile(
-                              label: 'Total Reports',
-                              value: '${stats.totalReports}',
-                              icon: Icons.flag_outlined,
-                              accent: AppTokens.electricBlue,
-                            ),
-                            _ImpactTile(
-                              label: 'Distinct Contributors',
-                              value: '${stats.distinctContributors}',
-                              icon: Icons.groups_outlined,
-                              accent: AppTokens.crowdIndigo,
-                            ),
-                            _ImpactTile(
-                              label: 'Privacy Floor',
-                              value: '>= ${stats.minDistinctUsersThreshold} users',
-                              icon: Icons.lock_outline_rounded,
-                              accent: AppTokens.riskLow,
-                            ),
-                          ],
+                          ),
                         ),
                         if (stats.topTactics.isNotEmpty) ...[
                           const SizedBox(height: 18),
@@ -357,6 +401,47 @@ class _ClusterCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ImpactMetricRow extends StatelessWidget {
+  const _ImpactMetricRow(this.label, this.metric);
+
+  final String label;
+  final ImpactMetric metric;
+
+  @override
+  Widget build(BuildContext context) {
+    final suppressed = metric.suppressed || metric.percentage == null;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(label, style: Theme.of(context).textTheme.bodyMedium),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: (suppressed ? AppTokens.riskUnknown : AppTokens.riskLow)
+                  .withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              suppressed
+                  ? 'Suppressed (< 2 answers)'
+                  : '${metric.percentage!.toStringAsFixed(1)}% Yes (${metric.answeredCount} answers)',
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: suppressed ? AppTokens.riskUnknown : AppTokens.riskLow,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

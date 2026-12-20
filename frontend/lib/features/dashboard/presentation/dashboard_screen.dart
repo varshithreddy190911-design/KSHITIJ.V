@@ -31,7 +31,7 @@ class DashboardScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: MediaQuery.sizeOf(context).width < 880
-            ? const KshitijBrandLogo(size: 28)
+            ? const KshitijBrandLogo(size: 24)
             : Text(greeting),
         actions: [
           IconButton(
@@ -41,6 +41,11 @@ class DashboardScreen extends ConsumerWidget {
               ref.invalidate(crowdShieldStatsProvider);
             },
             icon: const Icon(Icons.refresh_rounded),
+          ),
+          IconButton(
+            tooltip: 'Settings & Theme',
+            onPressed: () => context.go('/settings'),
+            icon: const Icon(Icons.tune_rounded),
           ),
           IconButton(
             tooltip: 'Profile & Account',
@@ -253,9 +258,14 @@ class DashboardScreen extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text('Recent Scan Activity', style: theme.textTheme.titleMedium),
+                                  Expanded(
+                                    child: Text(
+                                      'Recent Scan Activity',
+                                      style: theme.textTheme.titleMedium,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
                                   TextButton(
                                     onPressed: () => context.go('/history'),
                                     child: const Text('View all'),
@@ -317,19 +327,49 @@ class DashboardScreen extends ConsumerWidget {
                               ),
                               const SizedBox(height: 12),
                               ...AppConfig.indiaResources.map(
-                                (r) => ListTile(
-                                  contentPadding: EdgeInsets.zero,
-                                  dense: true,
-                                  leading: const Icon(
-                                    Icons.support_agent_rounded,
-                                    color: AppTokens.cyberCyan,
-                                    size: 20,
-                                  ),
-                                  title: Text(r.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                                  subtitle: Text(r.detail),
-                                  trailing: TextButton(
-                                    onPressed: () => launchUrl(Uri.parse(r.url)),
-                                    child: Text(r.label),
+                                (r) => Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      const Padding(
+                                        padding: EdgeInsets.only(top: 2),
+                                        child: Icon(
+                                          Icons.support_agent_rounded,
+                                          color: AppTokens.cyberCyan,
+                                          size: 20,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              r.name,
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.w600,
+                                                fontSize: 13.5,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(r.detail, style: theme.textTheme.bodySmall),
+                                            Align(
+                                              alignment: Alignment.centerLeft,
+                                              child: TextButton(
+                                                style: TextButton.styleFrom(
+                                                  padding: EdgeInsets.zero,
+                                                  minimumSize: const Size(0, 30),
+                                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                                ),
+                                                onPressed: () => launchUrl(Uri.parse(r.url)),
+                                                child: Text(r.label),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
