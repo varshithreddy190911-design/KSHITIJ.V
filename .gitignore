@@ -22,3 +22,16 @@ Thumbs.db
 
 # Backup archives
 backend.zip
+
+# Dart / Flutter
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+coverage/
+**/ephemeral/
+**/*.g.dart
+**/*.freezed.dart
+.dart_frog/
+
