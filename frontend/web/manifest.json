@@ -1,11 +1,11 @@
 {
-    "name": "kshitij_v",
-    "short_name": "kshitij_v",
+    "name": "KSHITIJ.V — Don't Trust. Verify.",
+    "short_name": "KSHITIJ.V",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#060B16",
+    "theme_color": "#060B16",
+    "description": "KSHITIJ.V — Don't Trust. Verify. Privacy-first phishing detection and CrowdShield community intelligence.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
